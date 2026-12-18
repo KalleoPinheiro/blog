@@ -58,7 +58,9 @@ Spec work uses `.specs/` (tlc-spec-driven). The old speckit skills and
 ## Git Workflow & Conventions
 
 - **GitHub Flow.** Don't commit straight to `main`.
-- **Branch:** `feature/<slug>` from latest `main` (`git fetch origin main` first).
+- **Branch:** `dev-<n>-<slug>`, named after the Linear issue `DEV-<n>` (see
+  AGENTS.md), from latest `main` (`git fetch origin main` first). The PR cites
+  the issue too.
 - **Before push:** `git fetch origin main && git rebase origin/main`, re-run tests, then push (`--force-with-lease` after a rebase).
 - **Commits:** `feat:`, `fix:`, `chore:`, `test:`, `refactor:`, `docs:`.
 

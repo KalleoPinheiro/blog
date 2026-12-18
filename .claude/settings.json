@@ -32,6 +32,7 @@
       "Bash(vercel rollback *)",
       "Bash(vercel *--prod*)",
       "Bash(vercel *--target*production*)",
+      "Bash(vercel *--environment*production*)",
       "Read(./.env)",
       "Read(./.env.*)",
       "Edit(./.env)",
