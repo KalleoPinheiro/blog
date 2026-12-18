@@ -38,6 +38,18 @@ The previous curation pipeline, CMS, and Postgres app are on the git tag
 - **Isolate units:** schema and RSS tests don't need the dev server. The real
   `rsc-mental-model` post is asserted from disk so the migration can't rot.
 
+## Agent guardrails
+
+`.claude/settings.json` denies, for any agent session in this repo: pushing
+to `main` (directly or forced), force-pushing at all, deleting tags (the
+`legacy-curation` tag included), merging a PR with `gh`, Vercel commands that
+change env, domains, the project, or production, and reading or editing
+`.env*`. Merging and the Vercel panel stay with the owner. Use
+`--force-with-lease` on your own branch after a rebase; it is not blocked.
+
+Spec work uses `.specs/` (tlc-spec-driven). The old speckit skills and
+`.specify/` were removed; their history is in git.
+
 ## Git Workflow & Conventions
 
 - **GitHub Flow.** Don't commit straight to `main`.
@@ -76,7 +88,7 @@ pnpm check:links    # needs pnpm start
 ```
 
 Biome uses 2-space indentation. Markdown fences must declare a language
-(markdownlint MD040). Tooling docs under `.specify/` and `.claude/` are ignored.
+(markdownlint MD040). Tooling docs under `.claude/` are ignored.
 
 No `DATABASE_URL`. Tests do not need Postgres.
 
