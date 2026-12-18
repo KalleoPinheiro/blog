@@ -1,5 +1,11 @@
 # STATE
 
+> AD-001 to AD-006, the Handoff and the verification log below describe the
+> app with Postgres, curation and CMS, archived at the git tag
+> `legacy-curation`. They do not apply to the static MDX blog: its next steps
+> (database, `/api/healthcheck`, CSP reports) are void. New decisions start at
+> AD-007.
+
 ## Decisions
 
 ### AD-001

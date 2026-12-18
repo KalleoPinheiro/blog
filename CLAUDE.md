@@ -38,10 +38,35 @@ The previous curation pipeline, CMS, and Postgres app are on the git tag
 - **Isolate units:** schema and RSS tests don't need the dev server. The real
   `rsc-mental-model` post is asserted from disk so the migration can't rot.
 
+## Agent guardrails
+
+`.claude/settings.json` denies, for any agent session in this repo: pushing
+to `main` by name (directly or forced), force-pushing at all (`--force`, `-f`,
+`+` refspecs and `--mirror`), deleting tags (the `legacy-curation` tag
+included) or remote branches (`--delete`, `-d`, `:ref` and `--prune`),
+merging a PR with `gh`, Vercel commands that change env, domains, the
+project, or production (also through a runner such as `npx` or `pnpm dlx`),
+and reading or editing `.env*` with Claude Code's file tools. Merging,
+deleting remote branches and the Vercel panel stay with the owner. Use
+`--force-with-lease` on your own branch after a rebase; it is not blocked.
+
+These rules match the command text, not the ref Git resolves: a bare
+`git push` while `main` is checked out is not caught, so always work on your
+own branch. They are a guardrail for Claude Code's own tools, not access
+control. Branch protection on GitHub for `main`, a tag ruleset for
+`legacy-curation` and the Vercel team's permissions are what actually keep
+`main`, the tag and production safe. Keep real secrets out of the agent's
+workspace: the `.env*` rules do not stop the shell from reading a file.
+
+Spec work uses `.specs/` (tlc-spec-driven). The old speckit skills and
+`.specify/` were removed; their history is in git.
+
 ## Git Workflow & Conventions
 
 - **GitHub Flow.** Don't commit straight to `main`.
-- **Branch:** `feature/<slug>` from latest `main` (`git fetch origin main` first).
+- **Branch:** `dev-<n>-<slug>`, named after the Linear issue `DEV-<n>` (see
+  AGENTS.md), from latest `main` (`git fetch origin main` first). The PR cites
+  the issue too.
 - **Before push:** `git fetch origin main && git rebase origin/main`, re-run tests, then push (`--force-with-lease` after a rebase).
 - **Commits:** `feat:`, `fix:`, `chore:`, `test:`, `refactor:`, `docs:`.
 
@@ -76,7 +101,7 @@ pnpm check:links    # needs pnpm start
 ```
 
 Biome uses 2-space indentation. Markdown fences must declare a language
-(markdownlint MD040). Tooling docs under `.specify/` and `.claude/` are ignored.
+(markdownlint MD040). Tooling docs under `.claude/` are ignored.
 
 No `DATABASE_URL`. Tests do not need Postgres.
 
