@@ -53,7 +53,8 @@ Updated 2026-12-18. This blog is one of the owner's products orchestrated in a s
 ("Task board", slug `estomasystech`) with **one team: Dev (key `DEV`)** — issue IDs are `DEV-N`.
 
 - Linear project for this repo: **Blog**, under the initiative **Presença e conteúdo**.
-  Sibling projects: `estomasystech` and `Design System` (initiative **Produtos próprios**).
+  Sibling projects: `estomasystech` and `still-void` (initiative **Produtos próprios**), with repo
+  labels `repo:estomasystech` and `repo:still-void`.
 - Every task for this repo carries labels `repo:blog` and a `tipo:*` label
   (`tipo:conteudo` for posts, `tipo:bug`, `tipo:feature`, `tipo:chore`, `tipo:pesquisa`).
 - GitHub Issues sync: this repo is one-way on creation (GitHub → Linear); updates sync both ways.
