@@ -46,3 +46,22 @@ __tests__/         Vitest
 - `src/lib/content/` is the content core: schema, load, toc, rss, seo, render.
 - `src/components/` is presentation. It consumes the `Post` card shape from
   `src/lib/posts.ts`.
+
+## Linear + GitHub workflow (multi-project orchestration)
+
+Updated 2026-12-18. This blog is one of the owner's products orchestrated in a single Linear workspace
+("Task board", slug `estomasystech`) with **one team: Dev (key `DEV`)** — issue IDs are `DEV-N`.
+
+- Linear project for this repo: **Blog**, under the initiative **Presença e conteúdo**.
+  Sibling projects: `estomasystech` and `Design System` (initiative **Produtos próprios**).
+- Every task for this repo carries labels `repo:blog` and a `tipo:*` label
+  (`tipo:conteudo` for posts, `tipo:bug`, `tipo:feature`, `tipo:chore`, `tipo:pesquisa`).
+- GitHub Issues sync: this repo is one-way on creation (GitHub → Linear); updates sync both ways.
+  The team's default/two-way repo is `estomasystech`, so open blog issues **here on GitHub** — they
+  appear in Linear automatically. Do not create blog tasks directly in Linear expecting a GitHub mirror.
+- Branches/PRs reference the Linear issue ID (e.g. `dev-123-slug`, `Fixes DEV-123`).
+- Cycles are 1 week, shared across all projects; the owner's focus view is `Minha semana` in Linear.
+- Content curation: weekly (Mondays) candidate themes come from the owner's Obsidian second brain
+  (repo `obsidian-notes`, folder `segundo-cerebro/`). Posts are drafted as `status: draft` MDX and
+  only published (merged) after the owner's explicit approval; the LinkedIn version is shown in full
+  before publishing. Never publish on your own.
