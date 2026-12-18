@@ -70,7 +70,7 @@ Updated 2026-12-18. This blog is one of the owner's products orchestrated in a s
 
 A memória compartilhada entre agentes/LLMs deste projeto vive no vault unificado
 **`KalleoPinheiro/obsidian-notes`** (repositório privado no GitHub:
-https://github.com/KalleoPinheiro/obsidian-notes), não neste repositório nem na
+<https://github.com/KalleoPinheiro/obsidian-notes>), não neste repositório nem na
 memória interna de cada ferramenta. A referência primária é o **repositório** —
 agentes podem rodar em máquinas remotas, CI ou outros ambientes sem clone local.
 
