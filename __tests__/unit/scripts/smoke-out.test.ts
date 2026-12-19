@@ -164,6 +164,74 @@ describe("Dado um export com defeito", () => {
   });
 });
 
+describe("Dado slugs que são prefixo um do outro", () => {
+  const SHORT: SmokePost = { slug: "tech", status: "published" };
+  const LONG: SmokePost = { slug: "tech-news", status: "published" };
+
+  it("Deve reprovar a home quando só o slug mais longo está linkado", () => {
+    // Arrange
+    write("index.html", '<a href="/posts/tech-news">Tech news</a>');
+
+    // Act & Assert
+    expect(statusOf(run([SHORT, LONG]), "home")).toBe("fail");
+  });
+
+  it("Deve reprovar o RSS quando só o item do slug mais longo existe", () => {
+    // Arrange
+    write(
+      "rss.xml",
+      `<?xml version="1.0"?><rss><channel><item><link>${ORIGIN}/posts/tech-news</link></item></channel></rss>`,
+    );
+
+    // Act & Assert
+    expect(statusOf(run([SHORT, LONG]), "rss")).toBe("fail");
+  });
+
+  it("Deve aprovar o rascunho ausente quando só um publicado tem o slug do draft como prefixo", () => {
+    // Arrange
+    const draft: SmokePost = { slug: "tech", status: "draft" };
+    write("index.html", '<a href="/posts/tech-news">Tech news</a>');
+    write("posts/tech-news.html", "<h1>Tech news</h1>");
+    write(
+      "rss.xml",
+      `<?xml version="1.0"?><rss><link>${ORIGIN}/posts/tech-news</link></rss>`,
+    );
+    write(
+      "sitemap.xml",
+      `<urlset><url><loc>${ORIGIN}/posts/tech-news</loc></url></urlset>`,
+    );
+    write("llms.txt", "- [Tech news](/posts/tech-news): resumo\n");
+    write(
+      "search-index.json",
+      '[{"slug":"tech-news","href":"/posts/tech-news"}]',
+    );
+
+    // Act & Assert
+    expect(statusOf(run([LONG, draft]), "rascunho ausente")).toBe("ok");
+  });
+
+  it("Deve reprovar o rascunho quando o índice de busca traz o slug exato do draft", () => {
+    // Arrange
+    write("search-index.json", '[{"slug":"publicado"},{"slug":"rascunho"}]');
+
+    // Act & Assert
+    expect(statusOf(run(), "rascunho ausente")).toBe("fail");
+  });
+});
+
+describe("Dado um sitemap com host parecido com o público", () => {
+  it("Deve reprovar quando a URL só começa com a origem mas é outro host", () => {
+    // Arrange
+    write(
+      "sitemap.xml",
+      `<urlset><url><loc>${ORIGIN}/posts/publicado</loc></url><url><loc>${ORIGIN}.example.net/sobre</loc></url></urlset>`,
+    );
+
+    // Act & Assert
+    expect(statusOf(run(), "sitemap")).toBe("fail");
+  });
+});
+
 describe("Dado um repositório sem rascunho", () => {
   it("Deve pular a checagem do rascunho em vez de aprová-la quando não há draft", () => {
     // Arrange

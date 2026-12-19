@@ -55,6 +55,31 @@ function read(outDir: string, relative: string): string | undefined {
   return existsSync(file) ? readFileSync(file, "utf8") : undefined;
 }
 
+const escapeRegExp = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Slugs are lowercase kebab-case, so a following `[a-z0-9-]` means a longer
+ * slug: `/posts/tech` must not match inside `/posts/tech-news`.
+ */
+function linksPost(text: string, slug: string, prefix = ""): boolean {
+  const pattern = `${escapeRegExp(prefix)}/posts/${escapeRegExp(slug)}(?![a-z0-9-])`;
+  return new RegExp(pattern).test(text);
+}
+
+/** A post URL in HTML, XML or text, or the `slug` field of the search index. */
+function mentionsPost(text: string, slug: string): boolean {
+  return linksPost(text, slug) || text.includes(`"slug":"${slug}"`);
+}
+
+function hasOrigin(loc: string, origin: string): boolean {
+  try {
+    return new URL(loc).origin === new URL(origin).origin;
+  } catch {
+    return false;
+  }
+}
+
 const published = (posts: readonly SmokePost[]) =>
   posts.filter((post) => post.status === "published");
 
@@ -62,7 +87,7 @@ const checkHome: Check = ({ outDir, posts }) => {
   const html = read(outDir, "index.html");
   if (html === undefined) return fail("home", "out/index.html não existe");
   const missing = published(posts).filter(
-    (post) => !html.includes(`/posts/${post.slug}`),
+    (post) => !linksPost(html, post.slug),
   );
   if (missing.length > 0) {
     return fail(
@@ -108,7 +133,7 @@ const checkDrafts: Check = ({ outDir, posts }) => {
     for (const file of LISTINGS) {
       const text = read(outDir, file);
       if (text === undefined) leaks.push(`${file} ausente`);
-      else if (text.includes(slug)) leaks.push(`${slug} em ${file}`);
+      else if (mentionsPost(text, slug)) leaks.push(`${slug} em ${file}`);
     }
   }
   if (leaks.length > 0) return fail("rascunho ausente", leaks.join("; "));
@@ -125,7 +150,7 @@ const checkRss: Check = ({ outDir, origin, posts }) => {
     return fail("rss", "out/rss.xml não é um feed RSS");
   }
   const missing = published(posts).filter(
-    (post) => !xml.includes(`${origin}/posts/${post.slug}`),
+    (post) => !linksPost(xml, post.slug, origin),
   );
   if (missing.length > 0) {
     return fail(
@@ -140,7 +165,7 @@ const checkSitemap: Check = ({ outDir, origin, posts }) => {
   const xml = read(outDir, "sitemap.xml");
   if (xml === undefined) return fail("sitemap", "out/sitemap.xml não existe");
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
-  const foreign = locs.filter((loc) => !loc.startsWith(origin));
+  const foreign = locs.filter((loc) => !hasOrigin(loc, origin));
   if (foreign.length > 0) {
     return fail("sitemap", `URL fora de ${origin}: ${foreign.join(", ")}`);
   }

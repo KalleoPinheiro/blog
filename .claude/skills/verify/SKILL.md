@@ -51,11 +51,18 @@ Rode da raiz do repositório, na branch do PR.
 
    ```bash
    CHECK_BASE_URL="$PREVIEW" pnpm check:links
-   curl -sI "$PREVIEW/" | grep -iE "strict-transport-security|x-frame-options|content-security-policy-report-only"
+   HEADERS=$(curl -sI "$PREVIEW/")
+   for expected in \
+     "strict-transport-security: max-age=63072000; includeSubDomains; preload" \
+     "x-frame-options: DENY" \
+     "content-security-policy-report-only: default-src 'self'"; do
+     grep -qiF "$expected" <<<"$HEADERS" || echo "FAIL header: $expected"
+   done
    ```
 
    `check:links` percorre o sitemap do preview e confere home, robots,
-   `llms.txt` e o post migrado; o `curl` confirma que o `_headers` foi aplicado.
+   `llms.txt` e o post migrado. O laço exige cada header, um por um, com o
+   valor de `public/_headers`; qualquer linha `FAIL header` reprova o preview.
    Sem PR, sem comentário, deploy falho ou de outro commit: registre
    "preview: não conferido" com o motivo. Não é REPROVADO por si só, mas também
    não é prova.
@@ -72,7 +79,10 @@ Rode da raiz do repositório, na branch do PR.
 
 ## Relato
 
-O veredito é **APROVADO** só se o passo 1 passou e o passo 2 não teve `FAIL`.
+O veredito é **APROVADO** só se o passo 1 passou, o passo 2 não teve `FAIL` e,
+quando o passo 3 rodou (preview do último commit com deploy bem-sucedido),
+`check:links` saiu 0 e nenhum `FAIL header` apareceu. Preview falho com URL
+válida é REPROVADO; preview indisponível continua "não conferido".
 No relato e no PR, rotule cada afirmação:
 
 - **provado**: observado agora, com a saída do comando ao lado
