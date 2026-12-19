@@ -11,12 +11,11 @@ import {
  * Writes the HTML the RSS route serves. Runs before `next build`, outside the
  * Next bundle, because the App Router refuses to import `react-dom/server`.
  *
- * Visibility matches production: drafts are included only on Vercel preview
- * (`VERCEL_ENV=preview`), same rule as the pages.
+ * Visibility is always production: the feed never carries a draft, on any
+ * build, same rule as the pages.
  */
 const posts = selectVisiblePosts(loadPostsFrom(postsDirectory()), {
   NODE_ENV: "production",
-  VERCEL_ENV: process.env.VERCEL_ENV,
 });
 
 const rendered = spawnSync(

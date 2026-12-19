@@ -1,15 +1,11 @@
 export interface ContentEnv {
   NODE_ENV?: string;
-  VERCEL_ENV?: string;
 }
 
 /**
- * Drafts stay out of production. Local dev and Vercel preview builds include
- * them so a content PR can be read before it is merged.
+ * Drafts exist only outside production (`pnpm dev`, tests). Every production
+ * build, Cloudflare Pages previews included, leaves them out.
  */
 export function includeDrafts(env: ContentEnv = process.env): boolean {
-  if (env.VERCEL_ENV === "preview" || env.VERCEL_ENV === "development") {
-    return true;
-  }
   return env.NODE_ENV !== "production";
 }
