@@ -24,6 +24,7 @@ src/components/    thin wrappers over @still-void/ui
 src/lib/           content schema, loader, SEO, RSS, site config
 scripts/           content validation and the link check
 e2e/               Playwright
+functions/         Cloudflare Pages Functions (only POST /csp-report)
 __tests__/         Vitest
 ```
 
@@ -31,7 +32,8 @@ __tests__/         Vitest
 
 - Frontmatter is `src/lib/content/schema.ts`. The filename date and slug must
   match. `status: draft` is omitted from production (`NODE_ENV=production`
-  and `VERCEL_ENV` not `preview`/`development`).
+  and `VERCEL_ENV` not `preview`/`development`). Cloudflare Pages sets no
+  `VERCEL_ENV`, so no Pages deploy, preview included, shows a draft.
 - Do not set a post's body anywhere except the MDX file. Do not reintroduce a
   database to store posts.
 - `src/lib/site.ts` is the only public URL. Do not read it from the environment.

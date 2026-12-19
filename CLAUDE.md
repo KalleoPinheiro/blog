@@ -16,6 +16,12 @@ Publishing is merging the PR. Drafts are hidden in production.
 There is no database and no required environment variable. The public URL is
 `https://blog.kalleopinheiro.com.br` in `src/lib/site.ts`.
 
+Hosting is Cloudflare Pages: `output: "export"` writes `out/`, security
+headers live in `public/_headers`, and `functions/csp-report.ts` is the only
+Pages Function. The blog left Vercel in December 2026 (DEV-241); see
+`docs/PRODUCTION_RUNBOOK.md`. The Vercel deny rules below stay until that
+project is shut down.
+
 The previous curation pipeline, CMS, and Postgres app are on the git tag
 `legacy-curation`. Do not resurrect them unless asked.
 
@@ -87,7 +93,7 @@ Spec work uses `.specs/` (tlc-spec-driven). The old speckit skills and
 pnpm install
 pnpm dev
 pnpm build          # validates content, then next build
-pnpm start
+pnpm start          # wrangler pages dev out (needs pnpm build)
 pnpm lint           # Biome
 pnpm format
 pnpm lint:md
