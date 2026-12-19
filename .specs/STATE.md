@@ -51,7 +51,7 @@
 - **Trade-off**: Until fixed (Vercel dashboard / DNS registrar, outside this repo), `ingest`/`ideate`/`enrich` produce nothing in production — don't assume the curation pipeline has fresh RawItems/Proposals/Drafts.
 - **Scope**: `.github/workflows/routines-daily.yml`, the `ROUTINES_BASE_URL` repo secret, and any session reasoning about "has the pipeline run recently".
 - **Date**: 2026-07-04
-- **Status**: active — tracked in [GitHub issue #144](https://github.com/KalleoPinheiro/blog.kalleopinheiro.dev/issues/144), unresolved.
+- **Status**: active — tracked in [GitHub issue #144](https://github.com/KalleoPinheiro/blog/issues/144), unresolved.
 
 ### AD-006
 
