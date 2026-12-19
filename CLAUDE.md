@@ -67,6 +67,31 @@ workspace: the `.env*` rules do not stop the shell from reading a file.
 Spec work uses `.specs/` (tlc-spec-driven). The old speckit skills and
 `.specify/` were removed; their history is in git.
 
+## Verification skill
+
+`.claude/skills/verify/` is how a change is proven done before an agent says
+so or asks for a merge. It runs `pnpm test:ci`, then `pnpm smoke:out`, which
+reads the static export in `out/` and checks the home, every published post,
+that no `status: draft` post has a page or appears in the home, RSS, sitemap,
+`llms.txt` or search index, the RSS feed, the sitemap, `robots.txt`, and that
+`out/_headers` matches `public/_headers`. If the PR has a Cloudflare Pages
+preview URL (the `cloudflare-workers-and-pages` bot comment), it also runs
+`pnpm check:links` and `pnpm check:headers <url>` against that URL; the latter
+requires every header of the `/*` block of `public/_headers`, exact name and
+full value, read from that file. No Pages deploy,
+preview included, renders a draft, so the skill never claims one is visible.
+The report labels each claim as proven, tested or assumed.
+
+## Agent-opened PRs
+
+Every PR an agent opens in this repo is followed through GitHub's events (CI
+checks, reviews, CodeRabbit comments) until it is green: subscribe to the PR's
+activity when the harness offers it, otherwise watch `gh pr checks <n>` and
+the PR's reviews and comments. Fix failing checks and answer review comments
+on the PR branch. The agent never merges: merging stays with the owner. The
+same applies to Dependabot PRs an agent is asked to handle (rebase, fix CI,
+answer CodeRabbit): follow them to green, then hand the merge to the owner.
+
 ## Git Workflow & Conventions
 
 - **GitHub Flow.** Don't commit straight to `main`.
@@ -104,6 +129,8 @@ pnpm test
 pnpm test:coverage  # 85% lines/functions/statements, 75% branches
 pnpm test:e2e
 pnpm check:links    # needs pnpm start
+pnpm smoke:out      # reads out/, needs pnpm build
+pnpm check:headers <url>  # /* headers of public/_headers on a deploy
 ```
 
 Biome uses 2-space indentation. Markdown fences must declare a language

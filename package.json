@@ -15,6 +15,8 @@
     "typecheck": "tsc --noEmit",
     "content:validate": "tsx scripts/validate-content.ts",
     "check:links": "tsx scripts/check-links.ts",
+    "check:headers": "tsx scripts/preview-headers.ts",
+    "smoke:out": "tsx scripts/smoke-out.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
