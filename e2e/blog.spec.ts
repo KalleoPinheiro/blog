@@ -29,10 +29,10 @@ test.describe("Dado o blog estático", () => {
     });
 
     await page.locator(".sv-featured-card__title a").click();
-    await page.waitForURL("**/posts/nextjs-rotas-em-go");
+    await page.waitForURL("**/posts/provado-testado-ou-assumido");
 
     await expect(page.locator(".sv-prose")).toBeVisible();
-    await expect(page.locator("#sec-conta")).toBeVisible();
+    await expect(page.locator("#sec-semana")).toBeVisible();
     expect(
       await page.evaluate(
         () => (window as unknown as { __noReload?: boolean }).__noReload,
