@@ -51,18 +51,14 @@ Rode da raiz do repositório, na branch do PR.
 
    ```bash
    CHECK_BASE_URL="$PREVIEW" pnpm check:links
-   HEADERS=$(curl -sI "$PREVIEW/")
-   for expected in \
-     "strict-transport-security: max-age=63072000; includeSubDomains; preload" \
-     "x-frame-options: DENY" \
-     "content-security-policy-report-only: default-src 'self'"; do
-     grep -qiF "$expected" <<<"$HEADERS" || echo "FAIL header: $expected"
-   done
+   pnpm check:headers "$PREVIEW/"
    ```
 
    `check:links` percorre o sitemap do preview e confere home, robots,
-   `llms.txt` e o post migrado. O laço exige cada header, um por um, com o
-   valor de `public/_headers`; qualquer linha `FAIL header` reprova o preview.
+   `llms.txt` e o post migrado. `check:headers` lê o bloco `/*` de
+   `public/_headers` e exige cada header da resposta pelo nome exato e com o
+   valor completo (CSP truncada ou header ausente dão `FAIL` e exit 1). Não
+   copie valores de header para esta skill: a fonte é o `public/_headers`.
    Sem PR, sem comentário, deploy falho ou de outro commit: registre
    "preview: não conferido" com o motivo. Não é REPROVADO por si só, mas também
    não é prova.
@@ -81,7 +77,7 @@ Rode da raiz do repositório, na branch do PR.
 
 O veredito é **APROVADO** só se o passo 1 passou, o passo 2 não teve `FAIL` e,
 quando o passo 3 rodou (preview do último commit com deploy bem-sucedido),
-`check:links` saiu 0 e nenhum `FAIL header` apareceu. Preview falho com URL
+`check:links` e `check:headers` saíram 0. Preview falho com URL
 válida é REPROVADO; preview indisponível continua "não conferido".
 No relato e no PR, rotule cada afirmação:
 

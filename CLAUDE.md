@@ -76,7 +76,9 @@ that no `status: draft` post has a page or appears in the home, RSS, sitemap,
 `llms.txt` or search index, the RSS feed, the sitemap, `robots.txt`, and that
 `out/_headers` matches `public/_headers`. If the PR has a Cloudflare Pages
 preview URL (the `cloudflare-workers-and-pages` bot comment), it also runs
-`pnpm check:links` and a header check against that URL. No Pages deploy,
+`pnpm check:links` and `pnpm check:headers <url>` against that URL; the latter
+requires every header of the `/*` block of `public/_headers`, exact name and
+full value, read from that file. No Pages deploy,
 preview included, renders a draft, so the skill never claims one is visible.
 The report labels each claim as proven, tested or assumed.
 
@@ -128,6 +130,7 @@ pnpm test:coverage  # 85% lines/functions/statements, 75% branches
 pnpm test:e2e
 pnpm check:links    # needs pnpm start
 pnpm smoke:out      # reads out/, needs pnpm build
+pnpm check:headers <url>  # /* headers of public/_headers on a deploy
 ```
 
 Biome uses 2-space indentation. Markdown fences must declare a language
