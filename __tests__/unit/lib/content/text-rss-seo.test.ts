@@ -5,6 +5,7 @@ import { buildRssFeed } from "@/lib/content/rss";
 import {
   articleJsonLd,
   canonicalUrl,
+  postMetadata,
   siteJsonLd,
   sitemapEntries,
 } from "@/lib/content/seo";
@@ -195,6 +196,25 @@ describe("Dado o SEO derivado dos arquivos", () => {
     expect(json).toContain("https://github.com/KalleoPinheiro");
     expect(json).toContain("https://www.linkedin.com/in/kalleopinheiro/");
     expect(json).not.toContain("Uberlândia");
+  });
+
+  it("Deve declarar a imagem OG do post na URL publicada, com tamanho e alt", () => {
+    // Arrange
+    const post = document({ title: "Generics <T>" });
+    const image = {
+      url: "/posts/meu-post/opengraph-image/post",
+      width: 1200,
+      height: 630,
+      alt: "Generics <T>",
+      type: "image/png",
+    };
+
+    // Act
+    const metadata = postMetadata(post);
+
+    // Assert
+    expect(metadata.openGraph?.images).toEqual([image]);
+    expect(metadata.twitter?.images).toEqual([image]);
   });
 
   it("Deve listar home, post e tag no sitemap", () => {

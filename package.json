@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "tsx scripts/validate-content.ts && tsx scripts/write-rss-html.ts && next build",
-    "start": "next start",
+    "start": "wrangler pages dev out --port 3000 --compatibility-date 2026-12-01",
     "lint": "biome check",
     "lint:md": "markdownlint-cli2",
     "format": "biome format --write",
@@ -55,6 +55,7 @@
     "tsx": "4.23.15",
     "typescript": "^5",
     "vite": "^8.4.1",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wrangler": "4.176.0"
   }
 }

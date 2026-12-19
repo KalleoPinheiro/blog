@@ -1,0 +1,26 @@
+# Cloudflare Pages response headers. `next build` copies this file to `out/`.
+# The `/*` block must match `src/lib/security-headers.ts` exactly (a unit test
+# checks it). The other blocks keep what the old route handlers sent.
+
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; report-uri /csp-report; report-to csp-endpoint
+  Reporting-Endpoints: csp-endpoint="/csp-report"
+
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+  Cache-Control: public, max-age=3600, s-maxage=86400
+
+/llms.txt
+  Link: </llms.txt>; rel="describedby"
+
+# Metadata images are exported without a file extension.
+/opengraph-image
+  Content-Type: image/png
+
+/posts/*/opengraph-image/post
+  Content-Type: image/png
