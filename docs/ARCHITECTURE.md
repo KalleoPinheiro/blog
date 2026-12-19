@@ -55,10 +55,9 @@ HTML é gerado por `scripts/write-rss-html.ts` antes do `next build`, fora do
 bundle — o App Router recusa `react-dom/server`. O arquivo
 `src/lib/content/generated-rss.json` é produto de build e não vai para o git.
 
-Rascunhos entram no build quando `NODE_ENV` não é `production`, ou quando
-`VERCEL_ENV` é `preview` ou `development`. Esse segundo caso é da hospedagem
-anterior: no Cloudflare Pages `VERCEL_ENV` não existe, então nenhum deploy
-(preview inclusive) publica rascunho.
+Rascunhos entram no build só quando `NODE_ENV` não é `production` (`pnpm dev`
+e testes). Todo build de produção, preview do Cloudflare Pages incluído,
+deixa rascunho fora das páginas, do sitemap e do RSS.
 
 ## Hospedagem
 

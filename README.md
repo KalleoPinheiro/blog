@@ -102,5 +102,6 @@ Produção é um export estático no Cloudflare Pages, em
 `https://blog.kalleopinheiro.com.br`. O domínio `blog.kalleopinheiro.dev` não
 existe. Até dezembro de 2026 o blog rodava na Vercel; a conta foi bloqueada e
 o site migrou para o Pages, que serve site estático sem custo (DEV-241). A
-configuração do Pages, o histórico e a limpeza das envs antigas estão em
+configuração do Pages, o histórico e o registro do desligamento da hospedagem
+anterior estão em
 [`docs/PRODUCTION_RUNBOOK.md`](docs/PRODUCTION_RUNBOOK.md).

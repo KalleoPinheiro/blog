@@ -9,8 +9,8 @@ ambiente da aplicação.
 - **Até dezembro de 2026: Vercel.** Em 18/12/2026 a conta Vercel foi
   bloqueada até 04/01/2027 (DEV-241). Em 19/12/2026 o dono decidiu sair da
   Vercel: o blog é estático e o Cloudflare Pages serve site estático sem
-  custo. As seções sobre a Vercel abaixo ficam como registro até o projeto
-  ser desligado lá.
+  custo. O vínculo com a Vercel foi retirado; ver "Desligamento da hospedagem
+  anterior".
 - **Desde DEV-241: Cloudflare Pages.** O `next build` gera `out/`. Os
   security headers que o `headers()` do `next.config.ts` mandava estão em
   `public/_headers`. O `POST /csp-report` virou uma Pages Function em
@@ -36,8 +36,8 @@ Variáveis de **build** (Settings → Variables and Secrets), sem segredo:
 | `PNPM_VERSION` | `11.9.0` | o build image não lê o `packageManager` do `package.json` |
 
 Rascunhos (`status: draft`) não aparecem em nenhum deploy do Pages, nem nos
-previews: o build roda com `NODE_ENV=production` e sem `VERCEL_ENV`. Para ler
-um rascunho, use `pnpm dev`.
+previews: todo build roda com `NODE_ENV=production`, e a regra de rascunho
+depende só disso. Para ler um rascunho, use `pnpm dev`.
 
 Deploy manual, sem integração Git (precisa de `wrangler login`):
 
@@ -64,57 +64,38 @@ Function, como o Pages. O e2e e o `check:links` usam esse servidor.
 O site público é `https://blog.kalleopinheiro.com.br`. O domínio
 `blog.kalleopinheiro.dev` não existe.
 
-O repositório não altera DNS. A troca é passo manual do dono, depois de
-conferir o deploy de teste em `*.pages.dev`.
-
-DNS confirmado pelo dono em 19/12/2026: `blog.kalleopinheiro.com.br` é um
-CNAME para a Vercel, e é o **único registro que muda** na migração. A zona
-continua no provedor atual.
+O repositório não altera DNS. `blog.kalleopinheiro.com.br` é um CNAME para o
+alvo `*.pages.dev` do projeto, cadastrado em Custom domains no Pages. É o
+único registro do blog na zona, que continua no provedor atual.
 
 - Não mexer: `coolify.` e `estomasystech.` (registros A para a VPS) nem os
   registros de e-mail transacional (mail, Resend, DMARC).
 - Não migrar nameservers nem a zona inteira para o Cloudflare.
 
-Passo a passo:
+Não há rollback para outra hospedagem: o Pages é o único host.
 
-1. Anotar o valor atual do CNAME (o alvo da Vercel). É o valor do rollback.
-2. Um dia antes, baixar o TTL desse CNAME, se o painel deixar.
-3. No projeto do Pages: Custom domains → Set up a custom domain →
-   `blog.kalleopinheiro.com.br`. O Cloudflare mostra o alvo `*.pages.dev` do
-   CNAME. Cadastre o domínio no Pages antes de trocar o CNAME, senão o Pages
-   não atende o host.
-4. No provedor de DNS, trocar só o alvo desse CNAME para o `*.pages.dev`
-   indicado.
-5. Esperar o domínio ficar ativo no Pages e validar os headers em produção
-   (seção "Conferir depois do deploy").
+## Desligamento da hospedagem anterior
 
-Rollback: voltar esse CNAME para o valor anotado no passo 1. Enquanto a conta
-Vercel estiver bloqueada (até 04/01/2027), o rollback só traz o site de volta
-se o deployment da Vercel ainda estiver servindo.
+Registro da decisão do dono, de dezembro de 2026 (issue #200, DEV-226). O
+código em `main` antes da remoção da curadoria usava Postgres (Supabase),
+auth, Web Push, Telegram, rotinas e chaves de LLM; nada disso roda mais.
 
-### Vercel (registro, até o desligamento)
+- **Vínculo com a Vercel retirado.** O Git foi desconectado do projeto e o
+  projeto é apagado, não mantido como rollback.
+- **Variáveis antigas não exportadas.** As environment variables da era do
+  pipeline (`DATABASE_URL`, `AUTH_*`, `ROUTINES_API_KEY`, `SUPABASE_*`,
+  `CMS_STORAGE_BUCKET`, `*VAPID*`, `TELEGRAM_*`, `ANTHROPIC_API_KEY`,
+  `CLAUDE_CODE_OAUTH_TOKEN`, `SITE_URL`, `ROUTINE_*`) acabam com o projeto.
+  Nenhuma foi copiada para o Pages: a aplicação não tem variável de ambiente.
+- **Tokens revogados na origem.** As credenciais dessas variáveis são
+  revogadas em cada provedor, não só apagadas do painel.
+- **Supabase pausado pelo dono.** Os dados da curadoria e do CMS não são mais
+  lidos. A tag `legacy-curation` guarda o código, não o banco.
+- **Sem cron.** O workflow `.github/workflows/routines-daily.yml` saiu do
+  repositório e não há rota `/api/routines/*`.
 
-A **Deployment Protection** do deployment de produção (Settings → Deployment
-Protection) precisava ficar desligada. Com ela ligada, o site público pedia
-login da Vercel e o leitor não entrava.
-
-## Limpeza do deploy anterior
-
-O código em `main` antes da remoção da curadoria usava Postgres (Supabase),
-auth, Web Push, Telegram, rotinas e chaves de LLM. Pode sair:
-
-- Na Vercel, apagar as environment variables que sobraram: `DATABASE_URL`,
-  `AUTH_SECRET`, `AUTH_ADMIN_EMAIL`, `AUTH_ADMIN_PASSWORD`, `ROUTINES_API_KEY`,
-  `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `CMS_STORAGE_BUCKET`,
-  `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`,
-  `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `ANTHROPIC_API_KEY`,
-  `CLAUDE_CODE_OAUTH_TOKEN`, `SITE_URL` e qualquer `ROUTINE_*`.
-- Pausar ou apagar o projeto Supabase. Os dados da curadoria e do CMS não são
-  mais lidos. A tag `legacy-curation` guarda o código, não o banco.
-- Remover um cron da Vercel, se ainda existir um disparando `/api/routines/*`.
-  O workflow `.github/workflows/routines-daily.yml` saiu do repositório.
-- Depois que o CNAME apontar para o Pages e a produção estiver validada:
-  desligar o projeto na Vercel. Até lá ele é o alvo do rollback.
+Os passos de painel (apagar o projeto, pausar o Supabase, revogar os tokens)
+são do dono e ficam registrados na issue #200.
 
 ## Conferir depois do deploy
 

@@ -1,7 +1,11 @@
 <!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
 <!-- END:nextjs-agent-rules -->
 
 ## Project structure
@@ -31,9 +35,9 @@ __tests__/         Vitest
 ### Content rules
 
 - Frontmatter is `src/lib/content/schema.ts`. The filename date and slug must
-  match. `status: draft` is omitted from production (`NODE_ENV=production`
-  and `VERCEL_ENV` not `preview`/`development`). Cloudflare Pages sets no
-  `VERCEL_ENV`, so no Pages deploy, preview included, shows a draft.
+  match. `status: draft` exists only outside production (`pnpm dev`): every
+  production build (`NODE_ENV=production`), Cloudflare Pages previews
+  included, leaves drafts out of pages, sitemap and RSS.
 - Do not set a post's body anywhere except the MDX file. Do not reintroduce a
   database to store posts.
 - `src/lib/site.ts` is the only public URL. Do not read it from the environment.
@@ -101,3 +105,11 @@ agentes podem rodar em máquinas remotas, CI ou outros ambientes sem clone local
   sessão — a memória é destilada (decisões, estado, aprendizados).
 - **Commits no vault:** prefixo `docs(wiki): ...`; `git pull --rebase` antes de
   editar; nunca force-push; mudanças estruturais via branch + PR.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
