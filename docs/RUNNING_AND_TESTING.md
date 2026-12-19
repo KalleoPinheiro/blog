@@ -8,8 +8,9 @@ pnpm dev
 ```
 
 Abre `http://localhost:3000`. O post publicado é
-`/posts/rsc-mental-model`. Um arquivo com `status: draft` aparece aqui e no
-preview da Vercel, e some em `pnpm build && pnpm start` (produção).
+`/posts/rsc-mental-model`. Um arquivo com `status: draft` aparece aqui e
+some em `pnpm build && pnpm start` (produção) e em todo deploy do Cloudflare
+Pages, previews inclusive.
 
 ## Checagens
 
@@ -21,11 +22,11 @@ pnpm content:validate
 pnpm test
 pnpm test:coverage
 pnpm build
-pnpm start          # outro terminal
+pnpm start          # outro terminal: wrangler pages dev out
 pnpm check:links    # sitemap, post, RSS, OG, 404
 ```
 
-`pnpm test:e2e` sobe o `next start` (precisa de um `pnpm build` antes) e
+`pnpm test:e2e` sobe o `pnpm start` (precisa de um `pnpm build` antes) e
 abre o Chromium do Playwright. Se o binário não estiver no cache, aponte
 `PW_CHROMIUM_EXECUTABLE`.
 

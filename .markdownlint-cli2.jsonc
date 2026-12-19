@@ -34,7 +34,6 @@
   "ignores": [
     "node_modules",
     ".next",
-    ".specify",
     ".claude",
     "content/social/**/linkedin.md",
     "content/social/**/x-thread.md"
