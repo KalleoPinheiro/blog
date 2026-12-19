@@ -37,9 +37,6 @@ yarn-error.log*
 .env*
 !.env.example
 
-# vercel (legacy host, kept until the project is shut down)
-.vercel
-
 # cloudflare pages (wrangler pages dev state)
 .wrangler
 
