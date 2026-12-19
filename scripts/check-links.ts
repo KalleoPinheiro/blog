@@ -1,5 +1,6 @@
 /**
- * Fetches the sitemap of a running `next start` and checks each path, plus a
+ * Fetches the sitemap of the static export served by `pnpm start` (wrangler
+ * pages dev on `out/`) and checks each path, plus a
  * few content assertions for the migrated post. Internal links only.
  *
  *   CHECK_BASE_URL=http://127.0.0.1:3000 pnpm check:links

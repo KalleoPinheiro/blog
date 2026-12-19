@@ -3,11 +3,22 @@ import { site } from "@/lib/site";
 import { summarizeTags } from "@/lib/tags";
 import type { PostDocument } from "./load";
 
-/** Id passed to `generateImageMetadata`. It is the last segment of the image URL. */
+/** Last segment of the post image URL, kept from the old `generateImageMetadata` id. */
 export const POST_OG_ID = "post";
+
+export const POST_OG_SIZE = { width: 1200, height: 630 } as const;
 
 export function postOpenGraphPath(slug: string): string {
   return `/posts/${slug}/opengraph-image/${POST_OG_ID}`;
+}
+
+function postOpenGraphImage(post: PostDocument) {
+  return {
+    url: postOpenGraphPath(post.slug),
+    ...POST_OG_SIZE,
+    alt: post.title,
+    type: "image/png",
+  };
 }
 
 export function canonicalUrl(
@@ -33,11 +44,13 @@ export function postMetadata(post: PostDocument): Metadata {
       tags: [...post.tags],
       locale: "pt_BR",
       siteName: site.name,
+      images: [postOpenGraphImage(post)],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.excerpt,
+      images: [postOpenGraphImage(post)],
     },
   };
 }

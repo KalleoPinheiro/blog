@@ -55,8 +55,19 @@ HTML é gerado por `scripts/write-rss-html.ts` antes do `next build`, fora do
 bundle — o App Router recusa `react-dom/server`. O arquivo
 `src/lib/content/generated-rss.json` é produto de build e não vai para o git.
 
-Rascunhos entram no build quando `VERCEL_ENV` é `preview` ou `development`, ou
-quando `NODE_ENV` não é `production`.
+Rascunhos entram no build quando `NODE_ENV` não é `production`, ou quando
+`VERCEL_ENV` é `preview` ou `development`. Esse segundo caso é da hospedagem
+anterior: no Cloudflare Pages `VERCEL_ENV` não existe, então nenhum deploy
+(preview inclusive) publica rascunho.
+
+## Hospedagem
+
+`next.config.ts` usa `output: "export"`: o `next build` grava o site em
+`out/`, servido pelo Cloudflare Pages. Não há servidor em tempo de request.
+Os security headers ficam em `public/_headers` (um teste confere que batem com
+`src/lib/security-headers.ts`). O `POST /csp-report` é a Pages Function
+`functions/csp-report.ts`. Detalhes e histórico em
+[`PRODUCTION_RUNBOOK.md`](PRODUCTION_RUNBOOK.md).
 
 ## Visual
 

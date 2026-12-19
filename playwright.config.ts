@@ -19,8 +19,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Production server. `pnpm build` has to have run first.
-    command: "pnpm exec next start",
+    // The static export served the way Cloudflare Pages serves it (`_headers`,
+    // clean URLs, `404.html`, Functions). `pnpm build` has to have run first.
+    command: "pnpm start",
     port: 3000,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

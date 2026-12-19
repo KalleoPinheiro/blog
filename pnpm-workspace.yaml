@@ -2,6 +2,7 @@ allowBuilds:
   cypress: true
   esbuild: true
   sharp: true
+  workerd: true
 
 minimumReleaseAgeExclude:
   - "@still-void/ui@3.6.1"

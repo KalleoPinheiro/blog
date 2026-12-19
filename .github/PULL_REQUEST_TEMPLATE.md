@@ -8,7 +8,7 @@
 
 - [ ] As fontes usadas estão no frontmatter `sources` (título, URL, publisher, data)
 - [ ] O texto tem opinião do autor, não é só resumo do que foi lido
-- [ ] O preview da Vercel foi lido de ponta a ponta
+- [ ] O preview do Cloudflare Pages foi lido de ponta a ponta
 - [ ] As versões sociais estão em `content/social/<slug>/` (`linkedin.md`, `x-thread.md`), ou o PR diz que não há
 
 ## Código (se este PR mexe em `src/` ou na ferramenta)

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "tsx scripts/validate-content.ts && tsx scripts/write-rss-html.ts && next build",
-    "start": "next start",
+    "start": "wrangler pages dev out --port 3000 --compatibility-date 2026-12-01",
     "lint": "biome check",
     "lint:md": "markdownlint-cli2",
     "format": "biome format --write",
@@ -26,7 +26,7 @@
   "dependencies": {
     "@still-void/ui": "^3.6.1",
     "minisearch": "7.2.0",
-    "next": "16.4.6",
+    "next": "16.5.2",
     "next-mdx-remote": "^6.0.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
@@ -55,6 +55,7 @@
     "tsx": "4.23.15",
     "typescript": "^5",
     "vite": "^8.4.1",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wrangler": "4.176.0"
   }
 }
