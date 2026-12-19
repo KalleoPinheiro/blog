@@ -76,26 +76,29 @@ Não há rollback para outra hospedagem: o Pages é o único host.
 
 ## Desligamento da hospedagem anterior
 
-Registro da decisão do dono, de dezembro de 2026 (issue #200, DEV-226). O
+Registro das decisões do dono, de dezembro de 2026 (issue #200, DEV-226). O
 código em `main` antes da remoção da curadoria usava Postgres (Supabase),
 auth, Web Push, Telegram, rotinas e chaves de LLM; nada disso roda mais.
 
-- **Vínculo com a Vercel retirado.** O Git foi desconectado do projeto e o
+Decidido:
+
+- **Retirar o vínculo com a Vercel.** O Git já foi desconectado do projeto. O
   projeto é apagado, não mantido como rollback.
-- **Variáveis antigas não exportadas.** As environment variables da era do
+- **Não exportar as variáveis antigas.** As environment variables da era do
   pipeline (`DATABASE_URL`, `AUTH_*`, `ROUTINES_API_KEY`, `SUPABASE_*`,
   `CMS_STORAGE_BUCKET`, `*VAPID*`, `TELEGRAM_*`, `ANTHROPIC_API_KEY`,
   `CLAUDE_CODE_OAUTH_TOKEN`, `SITE_URL`, `ROUTINE_*`) acabam com o projeto.
   Nenhuma foi copiada para o Pages: a aplicação não tem variável de ambiente.
-- **Tokens revogados na origem.** As credenciais dessas variáveis são
+- **Revogar os tokens na origem.** As credenciais dessas variáveis são
   revogadas em cada provedor, não só apagadas do painel.
-- **Supabase pausado pelo dono.** Os dados da curadoria e do CMS não são mais
-  lidos. A tag `legacy-curation` guarda o código, não o banco.
+- **Pausar o Supabase, pelo dono.** Os dados da curadoria e do CMS não são
+  mais lidos. A tag `legacy-curation` guarda o código, não o banco.
 - **Sem cron.** O workflow `.github/workflows/routines-daily.yml` saiu do
-  repositório e não há rota `/api/routines/*`.
+  repositório e não há rota `/api/routines/*` (isto o repositório comprova).
 
-Os passos de painel (apagar o projeto, pausar o Supabase, revogar os tokens)
-são do dono e ficam registrados na issue #200.
+Apagar o projeto, revogar os tokens e pausar o Supabase acontecem nos painéis
+e só o dono confirma. O repositório não verifica esses passos: a confirmação
+fica na issue #200, que fecha quando os três estiverem feitos.
 
 ## Conferir depois do deploy
 
