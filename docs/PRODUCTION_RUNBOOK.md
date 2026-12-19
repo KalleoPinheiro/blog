@@ -64,9 +64,33 @@ Function, como o Pages. O e2e e o `check:links` usam esse servidor.
 O site público é `https://blog.kalleopinheiro.com.br`. O domínio
 `blog.kalleopinheiro.dev` não existe.
 
-A troca de DNS para o Pages (Custom domains → Set up a custom domain) é passo
-manual do dono, depois de conferir o deploy de teste em `*.pages.dev`. O
-repositório não altera DNS.
+O repositório não altera DNS. A troca é passo manual do dono, depois de
+conferir o deploy de teste em `*.pages.dev`.
+
+DNS confirmado pelo dono em 19/12/2026: `blog.kalleopinheiro.com.br` é um
+CNAME para a Vercel, e é o **único registro que muda** na migração. A zona
+continua no provedor atual.
+
+- Não mexer: `coolify.` e `estomasystech.` (registros A para a VPS) nem os
+  registros de e-mail transacional (mail, Resend, DMARC).
+- Não migrar nameservers nem a zona inteira para o Cloudflare.
+
+Passo a passo:
+
+1. Anotar o valor atual do CNAME (o alvo da Vercel). É o valor do rollback.
+2. Um dia antes, baixar o TTL desse CNAME, se o painel deixar.
+3. No projeto do Pages: Custom domains → Set up a custom domain →
+   `blog.kalleopinheiro.com.br`. O Cloudflare mostra o alvo `*.pages.dev` do
+   CNAME. Cadastre o domínio no Pages antes de trocar o CNAME, senão o Pages
+   não atende o host.
+4. No provedor de DNS, trocar só o alvo desse CNAME para o `*.pages.dev`
+   indicado.
+5. Esperar o domínio ficar ativo no Pages e validar os headers em produção
+   (seção "Conferir depois do deploy").
+
+Rollback: voltar esse CNAME para o valor anotado no passo 1. Enquanto a conta
+Vercel estiver bloqueada (até 04/01/2027), o rollback só traz o site de volta
+se o deployment da Vercel ainda estiver servindo.
 
 ### Vercel (registro, até o desligamento)
 
@@ -89,7 +113,8 @@ auth, Web Push, Telegram, rotinas e chaves de LLM. Pode sair:
   mais lidos. A tag `legacy-curation` guarda o código, não o banco.
 - Remover um cron da Vercel, se ainda existir um disparando `/api/routines/*`.
   O workflow `.github/workflows/routines-daily.yml` saiu do repositório.
-- Depois que o DNS apontar para o Pages: desligar o projeto na Vercel.
+- Depois que o CNAME apontar para o Pages e a produção estiver validada:
+  desligar o projeto na Vercel. Até lá ele é o alvo do rollback.
 
 ## Conferir depois do deploy
 
