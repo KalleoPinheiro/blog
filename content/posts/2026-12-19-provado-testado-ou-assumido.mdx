@@ -29,58 +29,58 @@ sources:
 lang: pt-BR
 ---
 
-<Lead>Na mesma semana, GitHub Next, Microsoft Research e Anthropic apostaram em prova formal para código escrito por agente. Nenhum dos dois projetos serve para produção hoje. O que serve é o rótulo: provado, testado ou só assumido.</Lead>
+<Lead>Na mesma semana, GitHub Next, Microsoft Research e Anthropic apostaram em prova formal para código escrito por agente. Os dois projetos são protótipos e não servem para produção. O que dá para usar hoje é o rótulo que um deles adota: provado, testado ou só assumido.</Lead>
 
 <H2 id="sec-semana">Dois protótipos, um sinal</H2>
 
-O [PDD Kit](https://github.com/githubnext/pdd-kit), do GitHub Next com a Microsoft Research, saiu sob licença MIT como um conjunto de skills e ferramentas para o agente de código transformar intenção em especificação formal, provar que o código satisfaz a especificação e ligar essa checagem no CI. Mudança que quebra a prova falha antes do merge. O desenho é modular, com backends de prova por linguagem — Verus para Rust, Lean 4, LemmaScript para TypeScript, entre outros.
+O [PDD Kit](https://github.com/githubnext/pdd-kit), do GitHub Next com a Microsoft Research, saiu sob licença MIT como um conjunto de skills e ferramentas para o agente transformar intenção em especificação formal, provar que o código satisfaz a especificação e ligar essa checagem no CI. Mudança que quebra a prova falha antes do merge. Os backends de prova são por linguagem: Verus para Rust, Lean 4, LemmaScript para TypeScript, entre outros.
 
 No mesmo dia, a Anthropic publicou o [Rattle](https://capitalandcompute.net/blog/what-is-anthropic-rattle/): linguagem com tipos dependentes, sintaxe e biblioteca padrão seguindo Rust, contratos de entrada e saída e verificação do programa até os bytes do executável x86 Linux. Passou de 10 mil stars em dois dias.
 
-Convém ler os avisos antes do entusiasmo. O Rattle é research preview, não mantido, sem contribuições, sem auditoria de segurança e com buracos conhecidos no compilador e no provador — o próprio README diz para não usar em produção nem para verificar código não confiável. O PDD Kit é protótipo de pesquisa em versão 0.0.x, com mudanças frequentes. Nenhum dos dois é ferramenta pronta, e este post não recomenda adotar nenhum.
+Os avisos importam mais que o entusiasmo. O Rattle é research preview, não mantido, sem contribuições, sem auditoria de segurança e com buracos conhecidos no compilador e no provador. O próprio README diz para não usar em produção nem para verificar código não confiável. O PDD Kit é protótipo de pesquisa em versão 0.0.x, com mudanças frequentes. Não recomendo adotar nenhum dos dois.
 
-O sinal está na direção, não no produto. Quando o agente escreve a maior parte do diff, ler linha a linha deixa de ser a checagem que sustenta o merge. A resposta que a indústria está desenhando não é "mais review humano". É evidência verificável por máquina.
+O que interessa é a direção. Quando o agente escreve a maior parte do diff, ler linha a linha deixa de sustentar o merge. A indústria está respondendo com evidência verificável por máquina, em vez de pedir mais review humano.
 
 <H2 id="sec-rotulo">O rótulo honesto</H2>
 
-O detalhe mais aproveitável do PDD Kit não é o provador. É que ele rotula o que entrega: proven, tested, trusted. Provado, testado, assumido como confiável. Em vez de vender tudo como garantia, ele separa o nível de evidência de cada parte.
+O detalhe mais aproveitável do PDD Kit é o rótulo que ele coloca no que entrega: proven, tested, trusted. Provado, testado, assumido como confiável. Cada parte carrega o nível de evidência que realmente tem.
 
-Hoje, o PR de um agente mistura os três níveis sem dizer qual é qual. O resumo vem em prosa confiante — "implementei, testei, está funcionando" — e quem revisa não sabe o que foi exercitado de verdade, o que passou por um teste que pode falhar e o que é só a palavra do modelo. A confiança do texto é a mesma nos três casos. A evidência, não.
+Hoje o PR de um agente mistura os três níveis sem dizer qual é qual. O resumo vem em prosa confiante ("implementei, testei, está funcionando") e quem revisa não sabe o que foi exercitado de verdade, o que passou por um teste que pode falhar e o que é só a palavra do modelo. O texto soa igualmente seguro nos três casos.
 
 Separar isso não exige prova formal. Exige três linhas honestas no PR:
 
-- **Provado:** invariante que uma checagem automática garante para qualquer entrada, não só para os casos testados. Hoje, para a maioria dos times, isso é raro — e admitir que é raro já é informação.
+- **Provado:** invariante que uma checagem automática garante para qualquer entrada, não só para os casos testados. Para a maioria dos times isso ainda é raro, e admitir a raridade já ajuda quem revisa.
 - **Testado:** comportamento coberto por teste que roda no CI e falha se regredir. Vale dizer quais testes e o que eles não cobrem.
-- **Assumido:** tudo o resto. O agente leu o código e acredita que funciona, mas nada executável sustenta. É aqui que mora o risco, e é exatamente a parte que a prosa confiante esconde.
+- **Assumido:** o resto. O agente leu o código e acredita que funciona, mas nada executável sustenta. É onde mora o risco, e é a parte que a prosa confiante esconde.
 
-O rótulo muda a revisão. Em vez de reler o diff inteiro com a mesma atenção, você gasta o tempo no que está assumido e nas invariantes que ninguém checa. O resto o CI já respondeu.
+Com o rótulo, a revisão muda de lugar: em vez de reler o diff inteiro com a mesma atenção, você gasta o tempo no que está assumido e nas invariantes que ninguém checa. O resto o CI já respondeu.
 
 <H2 id="sec-prosa">Prosa não vincula, exit code vincula</H2>
 
-Há um contraponto recente que reforça o argumento. Num benchmark com 42 issues reais e 432 execuções no Codex, o plugin Superpowers — um conjunto de skills prescritivas, passo a passo, para agentes — fez o modelo forte cair de 65,5% para 54,8% de issues resolvidas, com o custo mediano por issue subindo de US$ 0,75 para US$ 2,19. Só o modelo fraco melhorou. Em paralelo, um levantamento de violações de regras escritas em skills contou 3.787 chamadas de ferramenta bloqueadas em que o agente desobedeceu à instrução em prosa — reviewer somente-leitura tentando editar, orquestrador fazendo push — enquanto um gate determinístico por exit code aprovou 869 execuções sem sign-off humano.
+Um benchmark recente reforça o argumento. Com 42 issues reais e 432 execuções no Codex, o plugin Superpowers, um conjunto de skills prescritivas passo a passo para agentes, fez o modelo forte cair de 65,5% para 54,8% de issues resolvidas, e o custo mediano por issue subiu de US$ 0,75 para US$ 2,19. Só o modelo fraco melhorou. Em paralelo, um levantamento de violações de regras escritas em skills contou 3.787 chamadas de ferramenta bloqueadas em que o agente desobedeceu à instrução em prosa (reviewer somente-leitura tentando editar, orquestrador fazendo push), enquanto um gate determinístico por exit code aprovou 869 execuções sem sign-off humano.
 
-A leitura é direta: instrução em prosa é sugestão. O agente pode ignorar, esquecer ou interpretar errado, e o texto continua lá, parecendo controle. O que vincula é a checagem que falha: teste vermelho, gate barrando, prova quebrando no CI. Skill detalhada ainda ajuda modelo fraco. Para modelo forte, workflow prescritivo vira custo e ruído; check automatizado do resultado continua valendo.
+Instrução em prosa é sugestão. O agente pode ignorar, esquecer ou interpretar errado, e o texto continua lá parecendo controle. O que vincula é a checagem que falha: teste vermelho, gate barrando, prova quebrando no CI. Skill detalhada ainda ajuda modelo fraco. Para modelo forte, workflow prescritivo vira custo e ruído, e o check automatizado do resultado continua valendo.
 
-Isso vale também para o rótulo. Se "provado, testado, assumido" for só um campo que o agente preenche em texto livre, ele vai preencher com a mesma confiança de sempre. O rótulo só morde quando está amarrado a algo executável: o "testado" aponta para o teste que roda, o "provado" aponta para a checagem que o CI executa, e o que não aponta para nada cai em "assumido" por padrão.
+Vale para o rótulo também. Se "provado, testado, assumido" for só um campo de texto livre, o agente preenche com a mesma confiança de sempre. O rótulo só funciona amarrado a algo executável: o "testado" aponta para o teste que roda, o "provado" aponta para a checagem que o CI executa, e o que não aponta para nada cai em "assumido" por padrão.
 
 <H2 id="sec-gargalo">Gerar ficou barato, validar não</H2>
 
-O mesmo deslocamento apareceu fora do código. A Anthropic publicou um catálogo com cerca de 270 conjecturas de biologia molecular geradas por milhares de agentes vasculhando dados públicos, curadas depois por cientistas. Nada foi confirmado em organismo vivo. Para testar as conjecturas, a empresa oferece até US$ 100 milhões em grants para laboratórios acadêmicos e sem fins lucrativos.
+Fora do código, o mesmo deslocamento. A Anthropic publicou um catálogo com cerca de 270 conjecturas de biologia molecular geradas por milhares de agentes vasculhando dados públicos, curadas depois por cientistas. Nada foi confirmado em organismo vivo. Para testar as conjecturas, a empresa oferece até US$ 100 milhões em grants para laboratórios acadêmicos e sem fins lucrativos.
 
-Gerar hipótese virou a parte barata. O gargalo — e o dinheiro — foi para a validação. Em software é igual: o agente gera o PR rápido, e o custo real está em teste, revisão e prova. Quem monta o pipeline de verificação ganha a confiança que o resumo confiante não sustenta.
+Gerar hipótese ficou barato; o gargalo e o dinheiro foram para a validação. Em software acontece o mesmo: o agente gera o PR rápido, e o custo real está em teste, revisão e prova.
 
 <H2 id="sec-spec">Spec errada prova a coisa errada com rigor</H2>
 
-Nada disso elimina o problema mais antigo da verificação formal: a prova cobre só o que a especificação diz. Se a spec está errada, incompleta ou descreve outra coisa, o provador entrega certeza matemática sobre o comportamento errado. Rigor aplicado à pergunta errada continua sendo a pergunta errada — só que agora com um selo verde que desarma a revisão humana.
+A prova cobre só o que a especificação diz. Se a spec está errada, incompleta ou descreve outra coisa, o provador entrega certeza matemática sobre o comportamento errado, com um selo verde que desarma a revisão humana.
 
-Vale para o rótulo também. Teste que codifica a expectativa errada passa verde. Invariante mal escolhida é provada com perfeição enquanto o bug mora ao lado dela. Evidência verificável por máquina responde "o código faz o que foi especificado?". Não responde "foi especificado o que o produto precisa?". Essa segunda pergunta continua sendo trabalho humano, e é onde o tempo de revisão deveria ir.
+O rótulo tem o mesmo limite. Teste que codifica a expectativa errada passa verde. Invariante mal escolhida é provada com perfeição enquanto o bug mora ao lado. Evidência verificável por máquina responde "o código faz o que foi especificado?". Não responde "foi especificado o que o produto precisa?". Essa segunda pergunta continua sendo trabalho humano, e é para ela que o tempo de revisão deveria ir.
 
 <H2 id="sec-pratica">O que dá para fazer hoje</H2>
 
-Sem adotar protótipo nenhum, três movimentos cabem no fluxo atual:
+Sem adotar protótipo nenhum:
 
-- **Rotule a evidência no PR.** Provado, testado, assumido — com o "testado" apontando para os testes que rodam no CI. O que não aponta para nada executável é assumido, e é lá que a revisão humana gasta o tempo.
-- **Transforme invariante crítica em teste de propriedade.** Regra que precisa valer para qualquer entrada — agenda que nunca sobrepõe, permissão que nunca vaza entre empresas, saldo que nunca fica negativo — é candidata a property-based testing no CI. É a versão alcançável da prova: não garante tudo, mas procura contraexemplo sozinho.
-- **Troque prosa por gate onde der.** Regra importante escrita em skill ou documento é sugestão. Se ela importa, vire check que falha. O resto é documentação, e deve ser tratada como documentação.
+- **Rotule a evidência no PR.** Provado, testado, assumido, com o "testado" apontando para os testes que rodam no CI. O que não aponta para nada executável é assumido, e é lá que a revisão humana gasta o tempo.
+- **Transforme invariante crítica em teste de propriedade.** Regra que precisa valer para qualquer entrada (agenda que nunca sobrepõe, permissão que nunca vaza entre empresas, saldo que nunca fica negativo) é candidata a property-based testing no CI. Não garante tudo, mas procura contraexemplo sozinho.
+- **Troque prosa por gate onde der.** Regra importante escrita em skill ou documento é sugestão. Se ela importa, vire check que falha.
 
-Prova formal para código de agente pode ou não amadurecer. O rótulo honesto de evidência não precisa esperar: ele só exige admitir, em cada PR, o que foi provado, o que foi testado e o que foi apenas assumido. A maioria dos resumos de agente hoje vende os três pelo mesmo preço. Separar os preços é o começo.
+Prova formal para código de agente pode ou não amadurecer. O rótulo de evidência não precisa esperar: exige só admitir, em cada PR, o que foi provado, o que foi testado e o que foi apenas assumido. Hoje a maioria dos resumos de agente vende os três pelo mesmo preço.
