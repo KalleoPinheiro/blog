@@ -53,9 +53,9 @@ export default function SobrePage() {
           Components, prompts em produção e o dia a dia de manter software vivo.
         </p>
         <p>
-          Um texto novo entra como um arquivo MDX no repositório. O preview da
-          Vercel é a revisão; o merge publica. A curadoria de pautas acontece
-          fora daqui — o site só guarda o que ficou.
+          Um texto novo entra como um arquivo MDX no repositório. A revisão
+          acontece no pull request; o merge publica. A curadoria de pautas
+          acontece fora daqui — o site só guarda o que ficou.
         </p>
       </div>
 
