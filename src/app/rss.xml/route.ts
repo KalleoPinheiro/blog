@@ -15,6 +15,9 @@ interface RenderedPost {
  * HTML is produced by `scripts/write-rss-html.ts` before `next build`.
  * The App Router cannot import `react-dom/server`.
  */
+
+/** The feed never carries a draft, in `pnpm dev` too: same rule as the script. */
+const FEED_ENV = { NODE_ENV: "production" } as const;
 function htmlBySlug(): Map<string, string> {
   const file = path.join(
     process.cwd(),
@@ -29,7 +32,7 @@ function htmlBySlug(): Map<string, string> {
 
 export function GET(): Response {
   const html = htmlBySlug();
-  const entries = getVisiblePosts().map((post) => {
+  const entries = getVisiblePosts(FEED_ENV).map((post) => {
     const body = html.get(post.slug);
     if (!body) {
       throw new Error(
