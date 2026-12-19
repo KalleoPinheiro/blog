@@ -8,7 +8,7 @@ O visual continua o design system
 [`@still-void/ui`](https://www.npmjs.com/package/@still-void/ui).
 
 O pipeline de curadoria com IA, o CMS e o Postgres foram removidos. O código
-anterior está na tag [`legacy-curation`](https://github.com/KalleoPinheiro/blog.kalleopinheiro.dev/releases/tag/legacy-curation).
+anterior está na tag [`legacy-curation`](https://github.com/KalleoPinheiro/blog/releases/tag/legacy-curation).
 
 ## Stack
 
