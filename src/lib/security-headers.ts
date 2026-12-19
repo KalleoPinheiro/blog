@@ -13,7 +13,8 @@ const HSTS_MAX_AGE_SECONDS = 63_072_000;
  * page off `force-static`. That trade-off is not worth a static blog: a
  * violation must not take the site down.
  *
- * Reports go to `/csp-report` on this origin (`report-uri` and `report-to`).
+ * Reports go to `/csp-report` on this origin (`report-uri` and `report-to`),
+ * served by the Cloudflare Pages Function in `functions/csp-report.ts`.
  * The route answers 204 and drops the body, so nothing depends on a paid
  * collector. The browser still shows the violation in its own console.
  */

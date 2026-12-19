@@ -1,39 +1,30 @@
 import { ImageResponse } from "next/og";
 import { getPost, getVisiblePosts } from "@/lib/content/load";
-import { POST_OG_ID } from "@/lib/content/seo";
+import { POST_OG_SIZE } from "@/lib/content/seo";
 import { CATEGORIES } from "@/lib/posts";
 import { site } from "@/lib/site";
 
+/**
+ * `/posts/<slug>/opengraph-image/post`, the URL the old `generateImageMetadata`
+ * file published. A plain GET handler keeps it: with `output: "export"`, Next
+ * 16.5 drops the slug from the params it generates for that convention.
+ * `postMetadata` declares the image in the page head.
+ */
 export const dynamic = "force-static";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const dynamicParams = false;
 
 export function generateStaticParams(): { slug: string }[] {
   return getVisiblePosts().map((post) => ({ slug: post.slug }));
 }
 
-export function generateImageMetadata({
-  params,
-}: {
-  params: { slug: string };
-}) {
-  const post = getPost(params.slug);
-  return [
-    {
-      id: POST_OG_ID,
-      alt: post?.title ?? site.name,
-      size,
-      contentType,
-    },
-  ];
-}
-
-interface ImageProps {
+interface RouteContext {
   params: Promise<{ slug: string }>;
-  id: Promise<string>;
 }
 
-export default async function PostOpenGraphImage({ params }: ImageProps) {
+export async function GET(
+  _request: Request,
+  { params }: RouteContext,
+): Promise<Response> {
   const { slug } = await params;
   const post = getPost(slug);
   const title = post?.title ?? site.name;
@@ -90,6 +81,6 @@ export default async function PostOpenGraphImage({ params }: ImageProps) {
         {meta}
       </div>
     </div>,
-    { ...size },
+    { ...POST_OG_SIZE },
   );
 }

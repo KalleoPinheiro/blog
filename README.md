@@ -8,7 +8,7 @@ O visual continua o design system
 [`@still-void/ui`](https://www.npmjs.com/package/@still-void/ui).
 
 O pipeline de curadoria com IA, o CMS e o Postgres foram removidos. O código
-anterior está na tag [`legacy-curation`](https://github.com/KalleoPinheiro/blog.kalleopinheiro.dev/releases/tag/legacy-curation).
+anterior está na tag [`legacy-curation`](https://github.com/KalleoPinheiro/blog/releases/tag/legacy-curation).
 
 ## Stack
 
@@ -67,9 +67,10 @@ Não há banco, nem variáveis de ambiente, nem segredos. `pnpm dev` e
 4. Opcional, e **não renderizado**: `content/social/<slug>/linkedin.md` e
    `content/social/<slug>/x-thread.md`. Convenção em
    [`content/social/README.md`](content/social/README.md).
-5. Abra um PR. A Vercel gera o preview — leia o texto lá.
+5. Abra um PR. O Cloudflare Pages gera o preview — leia o texto lá.
 6. O merge em `main` publica. Só `status: published` aparece no site de
-   produção. `draft` aparece no `pnpm dev` e no preview (`VERCEL_ENV=preview`).
+   produção. `draft` aparece só no `pnpm dev`; os deploys do Cloudflare Pages,
+   previews inclusive, deixam rascunhos de fora.
 
 `content/sources.yml` é a lista de feeds do radar externo. O site não lê esse
 arquivo; o CI só garante que o YAML continua válido.
@@ -79,7 +80,7 @@ arquivo; o CI só garante que o YAML continua válido.
 ```bash
 pnpm install
 pnpm dev    # http://localhost:3000
-pnpm build && pnpm start
+pnpm build && pnpm start   # serve out/ com wrangler pages dev
 ```
 
 ## Testes e checagens
@@ -97,9 +98,9 @@ pnpm check:links       # com o site no ar (pnpm start), confere sitemap, post, R
 
 ## Deploy
 
-Produção é a Vercel, sem Supabase, em
+Produção é um export estático no Cloudflare Pages, em
 `https://blog.kalleopinheiro.com.br`. O domínio `blog.kalleopinheiro.dev` não
-existe. A Deployment Protection do deployment de **produção** precisa estar
-desligada — senão o site público pede login. O passo a passo, incluindo a
-limpeza das envs antigas, está em
+existe. Até dezembro de 2026 o blog rodava na Vercel; a conta foi bloqueada e
+o site migrou para o Pages, que serve site estático sem custo (DEV-241). A
+configuração do Pages, o histórico e a limpeza das envs antigas estão em
 [`docs/PRODUCTION_RUNBOOK.md`](docs/PRODUCTION_RUNBOOK.md).
