@@ -315,7 +315,7 @@ describe("Dado o loader de posts", () => {
       "rsc-mental-model",
     ]);
     expect(published[0]?.date).toBe("2026-12-19");
-    expect(draft && draft.date > (published[0]?.date ?? "")).toBe(true);
+    expect(published.some((item) => item.slug === "rascunho-oculto")).toBe(false);
   });
 
   it("Deve citar o arquivo e o campo quando o frontmatter é inválido", () => {
