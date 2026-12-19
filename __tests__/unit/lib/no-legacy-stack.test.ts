@@ -16,6 +16,7 @@ const FORBIDDEN = [
   "from 'pg'",
   "src/modules/cms",
   "src/modules/curation",
+  "VERCEL_ENV",
 ];
 
 function filesUnder(dir: string): string[] {

@@ -31,9 +31,9 @@ __tests__/         Vitest
 ### Content rules
 
 - Frontmatter is `src/lib/content/schema.ts`. The filename date and slug must
-  match. `status: draft` is omitted from production (`NODE_ENV=production`
-  and `VERCEL_ENV` not `preview`/`development`). Cloudflare Pages sets no
-  `VERCEL_ENV`, so no Pages deploy, preview included, shows a draft.
+  match. `status: draft` exists only outside production (`pnpm dev`): every
+  production build (`NODE_ENV=production`), Cloudflare Pages previews
+  included, leaves drafts out of pages, sitemap and RSS.
 - Do not set a post's body anywhere except the MDX file. Do not reintroduce a
   database to store posts.
 - `src/lib/site.ts` is the only public URL. Do not read it from the environment.

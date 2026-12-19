@@ -18,9 +18,9 @@ There is no database and no required environment variable. The public URL is
 
 Hosting is Cloudflare Pages: `output: "export"` writes `out/`, security
 headers live in `public/_headers`, and `functions/csp-report.ts` is the only
-Pages Function. The blog left Vercel in December 2026 (DEV-241); see
-`docs/PRODUCTION_RUNBOOK.md`. The Vercel deny rules below stay until that
-project is shut down.
+Pages Function. Pages is the only host; see `docs/PRODUCTION_RUNBOOK.md`.
+The Vercel deny rules below stay as a guardrail until the owner deletes the
+old project (issue #200).
 
 The previous curation pipeline, CMS, and Postgres app are on the git tag
 `legacy-curation`. Do not resurrect them unless asked.

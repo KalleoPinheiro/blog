@@ -177,7 +177,7 @@ describe("Dado o loader de posts", () => {
     expect(message).toContain("category");
   });
 
-  it("Deve ocultar rascunhos em produção e mostrá-los no preview", () => {
+  it("Deve ocultar rascunhos em todo build de produção e mostrá-los em desenvolvimento", () => {
     // Arrange
     const posts = [
       document({ slug: "publicado", date: "2026-05-12", status: "published" }),
@@ -191,14 +191,17 @@ describe("Dado o loader de posts", () => {
 
     // Act
     const production = selectVisiblePosts(posts, { NODE_ENV: "production" });
-    const preview = selectVisiblePosts(posts, {
-      NODE_ENV: "production",
-      VERCEL_ENV: "preview",
-    });
+    const staleHostEnv = { NODE_ENV: "production", VERCEL_ENV: "preview" };
+    const pagesPreview = selectVisiblePosts(posts, staleHostEnv);
+    const development = selectVisiblePosts(posts, { NODE_ENV: "development" });
 
     // Assert
     expect(production.map((post) => post.slug)).toEqual(["publicado"]);
-    expect(preview.map((post) => post.slug)).toEqual(["rascunho", "publicado"]);
+    expect(pagesPreview.map((post) => post.slug)).toEqual(["publicado"]);
+    expect(development.map((post) => post.slug)).toEqual([
+      "rascunho",
+      "publicado",
+    ]);
   });
 
   it("Deve destacar o post mais recente e relacionar pela categoria", () => {

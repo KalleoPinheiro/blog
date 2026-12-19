@@ -242,12 +242,23 @@ describe("Dado o SEO derivado dos arquivos", () => {
 });
 
 describe("Dado a visibilidade de rascunhos", () => {
-  it("Deve incluir rascunhos fora de produção e no preview da Vercel", () => {
+  it("Deve incluir rascunhos só fora de produção, pelo NODE_ENV", () => {
     expect(includeDrafts({ NODE_ENV: "development" })).toBe(true);
     expect(includeDrafts({ NODE_ENV: "test" })).toBe(true);
+    expect(includeDrafts({})).toBe(true);
     expect(includeDrafts({ NODE_ENV: "production" })).toBe(false);
-    expect(
-      includeDrafts({ NODE_ENV: "production", VERCEL_ENV: "preview" }),
-    ).toBe(true);
+  });
+
+  it("Deve ignorar variável de hospedagem antiga quando o build é de produção", () => {
+    // Arrange
+    const previewEnv = { NODE_ENV: "production", VERCEL_ENV: "preview" };
+    const developmentEnv = {
+      NODE_ENV: "production",
+      VERCEL_ENV: "development",
+    };
+
+    // Act & Assert
+    expect(includeDrafts(previewEnv)).toBe(false);
+    expect(includeDrafts(developmentEnv)).toBe(false);
   });
 });

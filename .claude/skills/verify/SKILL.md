@@ -10,9 +10,9 @@ Prova que a entrega terminou. Nenhuma mudança deste repo é declarada pronta se
 veredito desta skill no relato e no PR.
 
 O blog é um export estático (`output: "export"`) servido pelo Cloudflare Pages em
-`https://blog.kalleopinheiro.com.br`. Não existe preview da Vercel. O Pages não
-define `VERCEL_ENV`, então **nenhum deploy do Pages, preview incluído, mostra um
-post `status: draft`**. Nunca afirme que um rascunho pode ser lido no preview.
+`https://blog.kalleopinheiro.com.br`. Rascunho só existe fora de produção
+(`pnpm dev`); todo build de produção roda com `NODE_ENV=production`, então
+**nenhum deploy do Pages, preview incluído, mostra um post `status: draft`**. Nunca afirme que um rascunho pode ser lido no preview.
 
 ## Passos
 
