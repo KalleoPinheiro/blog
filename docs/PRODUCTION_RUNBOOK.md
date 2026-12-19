@@ -97,9 +97,9 @@ Decidido:
 - **Sem cron.** O workflow `.github/workflows/routines-daily.yml` saiu do
   repositório e não há rota `/api/routines/*` (isto o repositório comprova).
 
-Apagar o projeto, revogar os tokens e pausar o Supabase acontecem nos painéis
-e só o dono confirma. O repositório não verifica esses passos: a confirmação
-fica na issue #200, que fecha quando os três estiverem feitos.
+Apagar o projeto e revogar os tokens acontecem nos painéis e só o dono
+confirma. O repositório não verifica esses passos: a confirmação fica na
+issue #200, que fecha quando os dois estiverem feitos.
 
 ## Conferir depois do deploy
 
