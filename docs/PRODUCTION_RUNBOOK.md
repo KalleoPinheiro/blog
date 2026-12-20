@@ -91,14 +91,15 @@ Decidido:
   Nenhuma foi copiada para o Pages: a aplicação não tem variável de ambiente.
 - **Revogar os tokens na origem.** As credenciais dessas variáveis são
   revogadas em cada provedor, não só apagadas do painel.
-- **Pausar o Supabase, pelo dono.** Os dados da curadoria e do CMS não são
-  mais lidos. A tag `legacy-curation` guarda o código, não o banco.
+- **Supabase: nada a pausar.** Não havia projeto no Supabase para pausar
+  (confirmado pelo dono em 19/12/2026). A tag `legacy-curation` guarda o
+  código da era do banco.
 - **Sem cron.** O workflow `.github/workflows/routines-daily.yml` saiu do
   repositório e não há rota `/api/routines/*` (isto o repositório comprova).
 
-Apagar o projeto, revogar os tokens e pausar o Supabase acontecem nos painéis
-e só o dono confirma. O repositório não verifica esses passos: a confirmação
-fica na issue #200, que fecha quando os três estiverem feitos.
+Apagar o projeto e revogar os tokens acontecem nos painéis e só o dono
+confirma. O repositório não verifica esses passos: a confirmação fica na
+issue #200, que fecha quando os dois estiverem feitos.
 
 ## Conferir depois do deploy
 

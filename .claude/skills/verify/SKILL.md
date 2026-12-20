@@ -70,8 +70,7 @@ Rode da raiz do repositório, na branch do PR.
 2. **Não declare pronto com REPROVADO.** Relate o que falhou, com o log.
 3. **Sem merge.** A skill termina no veredito; o merge é do dono (ver
    "Agent-opened PRs" no `CLAUDE.md`).
-4. **Nenhum comando da Vercel.** O blog saiu da Vercel (DEV-241).
-5. A skill não substitui o CI; ela prova a entrega antes de pedir revisão.
+4. A skill não substitui o CI; ela prova a entrega antes de pedir revisão.
 
 ## Relato
 
