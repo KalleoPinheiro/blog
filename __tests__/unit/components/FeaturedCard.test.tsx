@@ -80,6 +80,8 @@ describe("Dado o FeaturedCard", () => {
     expect(img).toHaveAttribute("width", "1600");
     expect(img).toHaveAttribute("height", "900");
     expect(img).toHaveClass("aspect-video", "object-cover");
+    // O slot da lib tem min-height de 160px: com capa ele deve seguir só o 16:9.
+    expect((visual as HTMLElement).style.minHeight).toBe("0px");
   });
 
   it("Deve carregar a capa do destaque sem lazy, porque ela está acima da dobra", () => {

@@ -160,7 +160,7 @@ export function FeaturedCard({ post }: FeaturedCardProps) {
           Inline porque o CSS da lib não tem @layer e venceria a utility. */}
       <div
         className={featuredPostCardClasses.visual}
-        style={post.cover ? { aspectRatio: "16 / 9" } : undefined}
+        style={post.cover ? { aspectRatio: "16 / 9", minHeight: 0 } : undefined}
       >
         {post.cover ? (
           <CardCover

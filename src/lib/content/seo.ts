@@ -15,30 +15,30 @@ export function postOpenGraphPath(slug: string): string {
 /** Capas locais seguem o padrão do blog: WebP 1600x900. */
 const COVER_SIZE = { width: 1600, height: 900 } as const;
 
-const ABSOLUTE_URL = /^https?:\/\//;
-
-function absoluteUrl(pathOrUrl: string): string {
-  return ABSOLUTE_URL.test(pathOrUrl) ? pathOrUrl : `${site.url}${pathOrUrl}`;
+/** Resolve caminho (com ou sem barra), `//host` ou URL contra o site. */
+function resolveUrl(reference: string): URL {
+  return new URL(reference, `${site.url}/`);
 }
 
 /** Imagem social do post: a capa, quando há; senão o card gerado no build. */
 export function postSocialImage(post: PostDocument) {
   if (!post.cover) {
     return {
-      url: absoluteUrl(postOpenGraphPath(post.slug)),
+      url: resolveUrl(postOpenGraphPath(post.slug)).href,
       ...POST_OG_SIZE,
       alt: post.title,
       type: "image/png",
     };
   }
   const alt = post.coverAlt ?? post.title;
-  if (ABSOLUTE_URL.test(post.cover)) {
+  const cover = resolveUrl(post.cover);
+  if (cover.origin !== new URL(site.url).origin) {
     // Capa externa: tamanho e formato desconhecidos, então não são declarados.
-    return { url: post.cover, alt };
+    return { url: cover.href, alt };
   }
-  const type = post.cover.endsWith(".webp") ? "image/webp" : undefined;
+  const type = cover.pathname.endsWith(".webp") ? "image/webp" : undefined;
   return {
-    url: absoluteUrl(post.cover),
+    url: cover.href,
     ...COVER_SIZE,
     alt,
     ...(type ? { type } : {}),

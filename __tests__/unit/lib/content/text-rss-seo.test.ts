@@ -6,6 +6,7 @@ import {
   articleJsonLd,
   canonicalUrl,
   postMetadata,
+  postSocialImage,
   siteJsonLd,
   sitemapEntries,
 } from "@/lib/content/seo";
@@ -259,6 +260,21 @@ describe("Dado o SEO derivado dos arquivos", () => {
     expect(metadata.openGraph?.images).toEqual([
       expect.not.objectContaining({ type: "image/webp" }),
     ]);
+  });
+
+  it("Deve resolver a capa sem barra inicial contra o site e tratar //host como externa", () => {
+    // Arrange
+    const relative = document({ cover: "covers/meu-post.webp" });
+    const protocolRelative = document({ cover: "//cdn.exemplo.com/capa.webp" });
+
+    // Act
+    const local = postSocialImage(relative);
+    const external = postSocialImage(protocolRelative);
+
+    // Assert
+    expect(local.url).toBe(`${SITE}/covers/meu-post.webp`);
+    expect(external.url).toBe("https://cdn.exemplo.com/capa.webp");
+    expect(external).not.toHaveProperty("width");
   });
 
   it("Deve listar home, post e tag no sitemap", () => {
