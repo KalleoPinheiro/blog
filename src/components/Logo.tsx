@@ -3,7 +3,10 @@ import { site } from "@/lib/site";
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 group">
+    <Link
+      href="/"
+      className="flex items-center gap-2.5 group min-h-11 min-w-11"
+    >
       <div
         className="relative w-7 h-7 rounded-md gradient-border flex items-center justify-center"
         style={{ background: "var(--surface)" }}

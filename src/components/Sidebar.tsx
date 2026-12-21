@@ -35,7 +35,7 @@ export function Sidebar() {
             <Link
               key={slug}
               href={`/tags/${encodeURIComponent(slug)}`}
-              className="px-2.5 py-1 rounded-md text-[12px] gradient-border card-hover"
+              className="inline-flex items-center min-h-11 sm:min-h-0 px-2.5 py-1 rounded-md text-[12px] gradient-border card-hover"
               style={{ background: "var(--surface)", color: "var(--text-2)" }}
             >
               {tag}

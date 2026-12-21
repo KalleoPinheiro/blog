@@ -40,7 +40,7 @@ export default function TagsPage() {
             <Link
               key={slug}
               href={`/tags/${encodeURIComponent(slug)}`}
-              className="px-3 py-1.5 rounded-md text-[13px] gradient-border card-hover inline-flex items-center gap-2"
+              className="min-h-11 sm:min-h-0 px-3 py-1.5 rounded-md text-[13px] gradient-border card-hover inline-flex items-center gap-2"
               style={{ background: "var(--surface)", color: "var(--text-2)" }}
             >
               {tag}

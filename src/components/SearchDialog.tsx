@@ -41,6 +41,8 @@ function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
+const MIN_QUERY_LENGTH = 2;
+
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   const tag = target.tagName;
@@ -126,7 +128,11 @@ export function SearchDialog({
 
   const trimmed = query.trim();
   const waiting = open && !documents && !loaded;
-  const empty = trimmed.length > 0 && !waiting && hits.length === 0;
+  // O índice descarta termos de uma letra: "a" nunca acha nada, e dizer
+  // "nenhum post encontrado" ali seria falso.
+  const tooShort = trimmed.length > 0 && trimmed.length < MIN_QUERY_LENGTH;
+  const empty =
+    trimmed.length >= MIN_QUERY_LENGTH && !waiting && hits.length === 0;
 
   return (
     <Dialog
@@ -139,7 +145,7 @@ export function SearchDialog({
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center justify-center gap-2 h-8 w-8 md:w-auto md:px-3 rounded-md text-[12px]"
+          className="inline-flex items-center justify-center gap-2 h-11 min-w-11 md:h-8 md:min-w-0 md:px-3 rounded-md text-[12px]"
           style={{
             background: "var(--sv-surface)",
             color: "var(--sv-text-2)",
@@ -165,6 +171,11 @@ export function SearchDialog({
         style={{
           width: "min(32rem, calc(100vw - 2rem))",
           maxWidth: "calc(100vw - 2rem)",
+          // Centralizado por translate(-50%), o diálogo crescia para cima e
+          // para baixo além da tela com muitos resultados. Limitado à
+          // viewport, rola por dentro e o topo (título, campo) fica visível.
+          maxHeight: "calc(100dvh - 2rem)",
+          overflowY: "auto",
           boxSizing: "border-box",
         }}
         onOpenAutoFocus={(event) => {
@@ -205,9 +216,24 @@ export function SearchDialog({
               Carregando o índice…
             </p>
           ) : null}
+          {tooShort ? (
+            <p className="text-[13px]" style={{ color: "var(--sv-text-2)" }}>
+              Digite pelo menos 2 letras.
+            </p>
+          ) : null}
           {empty ? (
             <p className="text-[13px]" style={{ color: "var(--sv-text-2)" }}>
-              Nenhum post encontrado.
+              Nenhum post encontrado para “{trimmed}”. Tente outra palavra do
+              título ou{" "}
+              <Link
+                href="/tags"
+                onClick={() => setOpen(false)}
+                className="underline"
+                style={{ color: "var(--sv-text)" }}
+              >
+                ver todas as tags
+              </Link>
+              .
             </p>
           ) : null}
         </div>

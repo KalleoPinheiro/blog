@@ -14,6 +14,10 @@ import { usePathname } from "next/navigation";
 const mockUsePathname = vi.mocked(usePathname);
 
 /**
+ * O jsdom não carrega o CSS da lib, que mostra o `<nav>` sempre no desktop;
+ * fechado, o menu mobile fica com `display: none` inline. Por isso os links
+ * são consultados com `hidden: true`. A visibilidade real é coberta no e2e.
+ *
  * O `ThemeToggle` da lib lê o contexto do `ThemeProvider` e lança sem ele.
  * Na aplicação o Header sempre roda dentro do provider (`app/layout.tsx`), então
  * o teste reproduz esse aninhamento em vez de mockar o contexto.
@@ -32,22 +36,18 @@ describe("Dado o Header", () => {
     renderWithTheme(<Header />);
 
     // Assert
-    expect(screen.getByRole("link", { name: "Posts" })).toHaveAttribute(
-      "href",
-      "/",
-    );
-    expect(screen.getByRole("link", { name: "Tags" })).toHaveAttribute(
-      "href",
-      "/tags",
-    );
-    expect(screen.getByRole("link", { name: "Sobre" })).toHaveAttribute(
-      "href",
-      "/sobre",
-    );
-    expect(screen.getByRole("link", { name: "RSS" })).toHaveAttribute(
-      "href",
-      "/rss.xml",
-    );
+    expect(
+      screen.getByRole("link", { name: "Posts", hidden: true }),
+    ).toHaveAttribute("href", "/");
+    expect(
+      screen.getByRole("link", { name: "Tags", hidden: true }),
+    ).toHaveAttribute("href", "/tags");
+    expect(
+      screen.getByRole("link", { name: "Sobre", hidden: true }),
+    ).toHaveAttribute("href", "/sobre");
+    expect(
+      screen.getByRole("link", { name: "RSS", hidden: true }),
+    ).toHaveAttribute("href", "/rss.xml");
   });
 
   it("Deve aplicar o vidro quando a página já está rolada", () => {
@@ -58,6 +58,15 @@ describe("Dado o Header", () => {
     const { container } = renderWithTheme(<Header />);
     expect(container.querySelector("header")?.className).toContain("sv-glass");
     Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
+  });
+
+  it("Deve ter fundo próprio antes mesmo de rolar, para o texto não passar por baixo", () => {
+    // Arrange & Act
+    const { container } = renderWithTheme(<Header />);
+
+    // Assert — o fundo vem do servidor (style), não depende do JS de scroll.
+    const header = container.querySelector("header") as HTMLElement;
+    expect(header.style.backgroundColor).toBe("var(--sv-bg)");
   });
 
   it("Deve usar as classes do design system", () => {
@@ -112,10 +121,9 @@ describe("Dado o Header", () => {
     renderWithTheme(<Header />);
 
     // Assert
-    expect(screen.getByRole("link", { name: "Posts" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(
+      screen.getByRole("link", { name: "Posts", hidden: true }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   it("Deve marcar 'Posts' como ativo quando a rota é a página de um post", () => {
@@ -126,10 +134,9 @@ describe("Dado o Header", () => {
     renderWithTheme(<Header />);
 
     // Assert — /posts/[slug] é filha da listagem, então "Posts" continua ativo.
-    expect(screen.getByRole("link", { name: "Posts" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(
+      screen.getByRole("link", { name: "Posts", hidden: true }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   it("Deve marcar 'Tags' como ativo quando a rota é uma tag específica", () => {
@@ -140,12 +147,11 @@ describe("Dado o Header", () => {
     renderWithTheme(<Header />);
 
     // Assert
-    expect(screen.getByRole("link", { name: "Tags" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(screen.getByRole("link", { name: "Posts" })).not.toHaveAttribute(
-      "aria-current",
-    );
+    expect(
+      screen.getByRole("link", { name: "Tags", hidden: true }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      screen.getByRole("link", { name: "Posts", hidden: true }),
+    ).not.toHaveAttribute("aria-current");
   });
 });

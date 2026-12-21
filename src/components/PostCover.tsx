@@ -25,3 +25,35 @@ export function PostCover({ src, alt, title }: PostCoverProps) {
     />
   );
 }
+
+interface CardCoverProps {
+  src: string;
+  alt?: string;
+  title: string;
+  /** A capa do destaque fica acima da dobra: carrega já. As da lista, lazy. */
+  priority?: boolean;
+}
+
+/**
+ * Miniatura 16:9 dos cards. `aspect-video` + `object-cover` recortam em vez
+ * de distorcer uma capa fora da proporção; width/height reservam o espaço.
+ */
+export function CardCover({
+  src,
+  alt,
+  title,
+  priority = false,
+}: CardCoverProps) {
+  return (
+    // biome-ignore lint/performance/noImgElement: export estático, sem otimizador de imagem
+    <img
+      src={src}
+      alt={alt ?? title}
+      width={COVER_WIDTH}
+      height={COVER_HEIGHT}
+      loading={priority ? undefined : "lazy"}
+      decoding="async"
+      className="block w-full h-auto aspect-video object-cover"
+    />
+  );
+}

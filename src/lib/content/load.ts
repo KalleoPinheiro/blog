@@ -185,6 +185,7 @@ export function toCardPost(post: PostDocument): Post {
     readMin: post.readMin,
     author: site.author,
     tags: [...post.tags],
+    ...(post.cover ? { cover: post.cover, coverAlt: post.coverAlt } : {}),
   };
 }
 

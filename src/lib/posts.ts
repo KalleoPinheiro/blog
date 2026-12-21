@@ -37,4 +37,7 @@ export interface Post {
   readMin: number;
   author: string;
   tags: string[];
+  /** Caminho ou URL da capa (16:9). Sem capa, o card não reserva espaço. */
+  cover?: string;
+  coverAlt?: string;
 }

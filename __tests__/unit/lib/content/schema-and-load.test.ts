@@ -241,6 +241,22 @@ describe("Dado o loader de posts", () => {
     expect(toCardPost(visible[0]).author).toBe("Kalleo Pinheiro");
   });
 
+  it("Deve levar capa e coverAlt para o card quando o post tem capa", () => {
+    // Arrange
+    const post = document({
+      cover: "/covers/um-titulo.webp",
+      coverAlt: "Descrição.",
+    });
+
+    // Act
+    const card = toCardPost(post);
+
+    // Assert
+    expect(card.cover).toBe("/covers/um-titulo.webp");
+    expect(card.coverAlt).toBe("Descrição.");
+    expect(toCardPost(document()).cover).toBeUndefined();
+  });
+
   it("Deve pontuar tags em comum e desempatar pelo post mais recente", () => {
     // Arrange
     const posts = [

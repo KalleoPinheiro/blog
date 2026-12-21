@@ -46,7 +46,56 @@ describe("Dado o diálogo de busca", () => {
 
     await user.clear(input);
     await user.type(input, "zzzzinexistente");
-    expect(await screen.findByText("Nenhum post encontrado.")).toBeVisible();
+    expect(
+      await screen.findByText(/Nenhum post encontrado para/),
+    ).toHaveTextContent("Nenhum post encontrado para “zzzzinexistente”.");
+    expect(
+      within(screen.getByRole("dialog")).getByRole("link", {
+        name: "ver todas as tags",
+      }),
+    ).toHaveAttribute("href", "/tags");
+  });
+
+  it("Deve pedir mais letras em vez de dizer que nada foi encontrado quando a busca tem uma letra", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<SearchDialog documents={documents} />);
+    await user.click(screen.getByRole("button", { name: /buscar posts/i }));
+
+    // Act — o índice ignora termos de uma letra, então "a" nunca acha nada.
+    await user.type(screen.getByRole("textbox", { name: "Buscar posts" }), "a");
+
+    // Assert
+    expect(
+      await screen.findByText("Digite pelo menos 2 letras."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Nenhum post encontrado/)).toBeNull();
+  });
+
+  it("Deve limitar a altura do diálogo à viewport e rolar por dentro", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<SearchDialog documents={documents} />);
+
+    // Act
+    await user.click(screen.getByRole("button", { name: /buscar posts/i }));
+
+    // Assert — sem isso o topo do diálogo, centralizado por translate(-50%),
+    // sai da tela quando a lista de resultados cresce.
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.style.maxHeight).toBe("calc(100dvh - 2rem)");
+    expect(dialog.style.overflowY).toBe("auto");
+  });
+
+  it("Deve ter alvo de toque de 44px no botão de busca", () => {
+    // Arrange & Act
+    render(<SearchDialog documents={documents} />);
+
+    // Assert
+    expect(screen.getByRole("button", { name: /buscar posts/i })).toHaveClass(
+      "h-11",
+      "min-w-11",
+    );
   });
 
   it("Deve mover o foco com as setas e fechar ao seguir o link", async () => {
@@ -122,7 +171,9 @@ describe("Dado o diálogo de busca", () => {
       screen.getByRole("textbox", { name: "Buscar posts" }),
       "cache",
     );
-    expect(await screen.findByText("Nenhum post encontrado.")).toBeVisible();
+    expect(
+      await screen.findByText(/Nenhum post encontrado para/),
+    ).toBeVisible();
     vi.unstubAllGlobals();
   });
 });

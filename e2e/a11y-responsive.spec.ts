@@ -48,7 +48,13 @@ test.describe("Dado a responsividade", () => {
     { width: 768, height: 1024, name: "tablet" },
     { width: 1440, height: 900, name: "desktop" },
   ]) {
-    for (const path of ["/", "/posts/rsc-mental-model", "/tags", "/sobre"]) {
+    for (const path of [
+      "/",
+      "/posts/rsc-mental-model",
+      "/posts/agente-ui-ou-api",
+      "/tags",
+      "/sobre",
+    ]) {
       test(`Deve não estourar a largura em ${viewport.name} ${path}`, async ({
         page,
       }) => {

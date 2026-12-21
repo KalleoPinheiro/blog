@@ -198,11 +198,11 @@ describe("Dado o SEO derivado dos arquivos", () => {
     expect(json).not.toContain("Uberlândia");
   });
 
-  it("Deve declarar a imagem OG do post na URL publicada, com tamanho e alt", () => {
+  it("Deve declarar a imagem OG gerada, em URL absoluta, quando o post não tem capa", () => {
     // Arrange
     const post = document({ title: "Generics <T>" });
     const image = {
-      url: "/posts/meu-post/opengraph-image/post",
+      url: `${SITE}/posts/meu-post/opengraph-image/post`,
       width: 1200,
       height: 630,
       alt: "Generics <T>",
@@ -215,6 +215,50 @@ describe("Dado o SEO derivado dos arquivos", () => {
     // Assert
     expect(metadata.openGraph?.images).toEqual([image]);
     expect(metadata.twitter?.images).toEqual([image]);
+  });
+
+  it("Deve declarar a capa em URL absoluta no og:image e no twitter:image quando o post tem capa", () => {
+    // Arrange
+    const post = document({
+      cover: "/covers/meu-post.webp",
+      coverAlt: "Descrição da capa.",
+    });
+    const image = {
+      url: `${SITE}/covers/meu-post.webp`,
+      width: 1600,
+      height: 900,
+      alt: "Descrição da capa.",
+      type: "image/webp",
+    };
+
+    // Act
+    const metadata = postMetadata(post);
+
+    // Assert
+    expect(metadata.openGraph?.images).toEqual([image]);
+    expect(metadata.twitter?.images).toEqual([image]);
+    expect(articleJsonLd(post)).toContain(
+      `"image":"${SITE}/covers/meu-post.webp"`,
+    );
+  });
+
+  it("Deve manter a URL da capa quando ela já é absoluta, com alt caindo para o título", () => {
+    // Arrange
+    const post = document({ cover: "https://cdn.exemplo.com/capa.png" });
+
+    // Act
+    const metadata = postMetadata(post);
+
+    // Assert
+    expect(metadata.openGraph?.images).toEqual([
+      expect.objectContaining({
+        url: "https://cdn.exemplo.com/capa.png",
+        alt: "Meu post",
+      }),
+    ]);
+    expect(metadata.openGraph?.images).toEqual([
+      expect.not.objectContaining({ type: "image/webp" }),
+    ]);
   });
 
   it("Deve listar home, post e tag no sitemap", () => {
