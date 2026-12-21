@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { SearchDialog } from "@/components/SearchDialog";
@@ -54,6 +60,29 @@ describe("Dado o diálogo de busca", () => {
         name: "ver todas as tags",
       }),
     ).toHaveAttribute("href", "/tags");
+  });
+
+  it("Deve esperar o resultado da busca antes de mostrar o estado vazio", async () => {
+    // Arrange
+    const user = userEvent.setup();
+    render(<SearchDialog documents={documents} />);
+    await user.click(screen.getByRole("button", { name: /buscar posts/i }));
+    const input = screen.getByRole("textbox", { name: "Buscar posts" });
+
+    // Act — change síncrono: o módulo de busca, importado sob demanda, ainda
+    // não respondeu quando a asserção roda.
+    fireEvent.change(input, { target: { value: "configuracao" } });
+
+    // Assert — sem resultado ainda, nada de "nenhum post" nem do link para
+    // tags (o e2e clicava nesse link no lugar do resultado).
+    expect(screen.queryByText(/Nenhum post encontrado/)).toBeNull();
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("dialog"))
+          .getAllByRole("link")
+          .map((link) => link.getAttribute("href")),
+      ).toContain("/posts/configuracao-de-cache"),
+    );
   });
 
   it("Deve pedir mais letras em vez de dizer que nada foi encontrado quando a busca tem uma letra", async () => {

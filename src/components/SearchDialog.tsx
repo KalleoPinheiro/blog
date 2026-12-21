@@ -60,6 +60,9 @@ export function SearchDialog({
     documents ?? null,
   );
   const [hits, setHits] = useState<readonly SearchHit[]>([]);
+  // A consulta a que `hits` responde. O módulo de busca chega por import
+  // dinâmico; até lá, `hits` vazio não quer dizer "nada encontrado".
+  const [answered, setAnswered] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
   const listId = useId();
@@ -113,7 +116,9 @@ export function SearchDialog({
       return;
     }
     void import("@/lib/search/query").then(({ searchDocuments }) => {
-      if (!cancelled) setHits(searchDocuments(source, trimmed));
+      if (cancelled) return;
+      setHits(searchDocuments(source, trimmed));
+      setAnswered(trimmed);
     });
     return () => {
       cancelled = true;
@@ -132,7 +137,9 @@ export function SearchDialog({
   // "nenhum post encontrado" ali seria falso.
   const tooShort = trimmed.length > 0 && trimmed.length < MIN_QUERY_LENGTH;
   const empty =
-    trimmed.length >= MIN_QUERY_LENGTH && !waiting && hits.length === 0;
+    trimmed.length >= MIN_QUERY_LENGTH &&
+    answered === trimmed &&
+    hits.length === 0;
 
   return (
     <Dialog
