@@ -40,7 +40,8 @@ Não há banco, nem variáveis de ambiente, nem segredos. `pnpm dev` e
    category: dev # ia, prompt, dev, arch, ts, carreira, fde
    tags: [React]
    excerpt: Uma ou duas frases.
-   cover: /covers/titulo.png # opcional
+   cover: /covers/titulo.webp # opcional
+   coverAlt: Descrição da imagem para leitores de tela. # opcional, exige cover
    canonical: https://example.com/original # opcional
    sources: # opcional
      - title: Nome
@@ -50,6 +51,11 @@ Não há banco, nem variáveis de ambiente, nem segredos. `pnpm dev` e
    series: Nome da série # opcional
    lang: pt-BR # padrão
    ```
+
+   A capa padrão é um WebP de 1600x900 (16:9) em `public/covers/<slug>.webp`,
+   referenciado como `cover: /covers/<slug>.webp`. A página reserva 1600x900
+   para evitar salto de layout. `coverAlt` é o texto alternativo; sem ele, a
+   página usa o título do post. `coverAlt` sem `cover` é erro de validação.
 
 3. O corpo é MDX. Componentes: `Lead`, `H2` (com `id`), `Callout`
    (`note` | `warn` | `aha`), `InlineCode`. Código entra como fence — o
