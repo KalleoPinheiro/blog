@@ -70,7 +70,9 @@ test.describe("Dado a busca", () => {
       await expect(dialog.locator("mark").first()).toBeVisible();
 
       await dialog.getByLabel("Buscar posts").fill("zzzzinexistente");
-      await expect(dialog.getByText("Nenhum post encontrado.")).toBeVisible();
+      await expect(
+        dialog.getByText(/Nenhum post encontrado para/),
+      ).toBeVisible();
 
       const overflow = await page.evaluate(
         () =>

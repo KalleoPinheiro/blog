@@ -12,12 +12,36 @@ export function postOpenGraphPath(slug: string): string {
   return `/posts/${slug}/opengraph-image/${POST_OG_ID}`;
 }
 
-function postOpenGraphImage(post: PostDocument) {
+/** Capas locais seguem o padrão do blog: WebP 1600x900. */
+const COVER_SIZE = { width: 1600, height: 900 } as const;
+
+/** Resolve caminho (com ou sem barra), `//host` ou URL contra o site. */
+function resolveUrl(reference: string): URL {
+  return new URL(reference, `${site.url}/`);
+}
+
+/** Imagem social do post: a capa, quando há; senão o card gerado no build. */
+export function postSocialImage(post: PostDocument) {
+  if (!post.cover) {
+    return {
+      url: resolveUrl(postOpenGraphPath(post.slug)).href,
+      ...POST_OG_SIZE,
+      alt: post.title,
+      type: "image/png",
+    };
+  }
+  const alt = post.coverAlt ?? post.title;
+  const cover = resolveUrl(post.cover);
+  if (cover.origin !== new URL(site.url).origin) {
+    // Capa externa: tamanho e formato desconhecidos, então não são declarados.
+    return { url: cover.href, alt };
+  }
+  const type = cover.pathname.endsWith(".webp") ? "image/webp" : undefined;
   return {
-    url: postOpenGraphPath(post.slug),
-    ...POST_OG_SIZE,
-    alt: post.title,
-    type: "image/png",
+    url: cover.href,
+    ...COVER_SIZE,
+    alt,
+    ...(type ? { type } : {}),
   };
 }
 
@@ -44,13 +68,13 @@ export function postMetadata(post: PostDocument): Metadata {
       tags: [...post.tags],
       locale: "pt_BR",
       siteName: site.name,
-      images: [postOpenGraphImage(post)],
+      images: [postSocialImage(post)],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.excerpt,
-      images: [postOpenGraphImage(post)],
+      images: [postSocialImage(post)],
     },
   };
 }
@@ -113,7 +137,7 @@ export function articleJsonLd(post: PostDocument): string {
       url: site.url,
     },
     mainEntityOfPage: canonicalUrl(post),
-    image: `${site.url}${postOpenGraphPath(post.slug)}`,
+    image: postSocialImage(post).url,
     ...(post.series
       ? {
           isPartOf: {

@@ -24,7 +24,11 @@ export interface HighlightPart {
   readonly match: boolean;
 }
 
-/** Split text into runs, marking words that fold-match a query term. */
+/**
+ * Split text into runs, marking words that start with a query term — the same
+ * prefix rule the MiniSearch index uses. The reverse (a word that is a prefix
+ * of the term) used to mark loose letters: "a", "à", "o" for "agente".
+ */
 export function highlightParts(text: string, query: string): HighlightPart[] {
   const terms = foldAccents(query)
     .split(/[^\p{L}\p{N}]+/u)
@@ -33,9 +37,7 @@ export function highlightParts(text: string, query: string): HighlightPart[] {
   return tokens.map((token) => {
     const word = /[\p{L}\p{N}]/u.test(token);
     const folded = foldAccents(token);
-    const match =
-      word &&
-      terms.some((term) => folded.startsWith(term) || term.startsWith(folded));
+    const match = word && terms.some((term) => folded.startsWith(term));
     return { text: token, match };
   });
 }

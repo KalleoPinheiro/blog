@@ -6,6 +6,7 @@ import {
 import Link from "next/link";
 import type { Post } from "@/lib/posts";
 import { CategoryPill } from "./CategoryPill";
+import { CardCover } from "./PostCover";
 
 interface FeaturedCardProps {
   post: Post;
@@ -125,7 +126,8 @@ function FeaturedVisual() {
 
 /**
  * Recipes do `FeaturedPostCard` do design system + `next/link` no título (o
- * componente da lib renderiza `<a>` puro). A arte vai no slot visual.
+ * componente da lib renderiza `<a>` puro). O slot visual mostra a capa do
+ * post; sem capa, a arte decorativa.
  */
 export function FeaturedCard({ post }: FeaturedCardProps) {
   return (
@@ -154,8 +156,22 @@ export function FeaturedCard({ post }: FeaturedCardProps) {
         </h2>
         <p className={postCardClasses.excerpt}>{post.excerpt}</p>
       </div>
-      <div className={featuredPostCardClasses.visual}>
-        <FeaturedVisual />
+      {/* O slot da lib é 16:10; com capa ele vira 16:9 para não sobrar faixa.
+          Inline porque o CSS da lib não tem @layer e venceria a utility. */}
+      <div
+        className={featuredPostCardClasses.visual}
+        style={post.cover ? { aspectRatio: "16 / 9", minHeight: 0 } : undefined}
+      >
+        {post.cover ? (
+          <CardCover
+            src={post.cover}
+            alt={post.coverAlt}
+            title={post.title}
+            priority
+          />
+        ) : (
+          <FeaturedVisual />
+        )}
       </div>
     </article>
   );

@@ -99,7 +99,30 @@ describe("Dado o índice de busca", () => {
       { text: "Cache", match: false },
     ]);
     expect(
-      highlightParts("con", "configuracao").some((part) => part.match),
-    ).toBe(true);
+      highlightParts("configur", "configuracao").some((part) => part.match),
+    ).toBe(false);
+  });
+
+  it("Deve marcar só palavras que começam pelo termo, nunca letras ou palavras curtas soltas", () => {
+    // Arrange
+    const title = "O agente deve usar a UI ou ir direto à API?";
+
+    // Act
+    const marked = highlightParts(title, "agente api")
+      .filter((part) => part.match)
+      .map((part) => part.text);
+
+    // Assert — "a", "à" e "o" eram marcados porque o termo começa com eles.
+    expect(marked).toEqual(["agente", "API"]);
+  });
+
+  it("Deve marcar o prefixo digitado, como a busca por prefixo do índice", () => {
+    // Arrange & Act
+    const marked = highlightParts("Rotas em Go no Next.js", "rot nex")
+      .filter((part) => part.match)
+      .map((part) => part.text);
+
+    // Assert
+    expect(marked).toEqual(["Rotas", "Next"]);
   });
 });
