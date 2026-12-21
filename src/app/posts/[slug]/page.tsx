@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleTOC } from "@/components/ArticleTOC";
 import { CategoryPill } from "@/components/CategoryPill";
+import { PostCover } from "@/components/PostCover";
 import { getPost, getVisiblePosts, relatedPosts } from "@/lib/content/load";
 import { renderPostBody } from "@/lib/content/render-body";
 import { articleJsonLd, postMetadata } from "@/lib/content/seo";
@@ -123,11 +124,10 @@ export default async function PostPage({ params }: PageProps) {
           </div>
 
           {post.cover ? (
-            // biome-ignore lint/performance/noImgElement: a capa é opcional e pode ser uma URL externa
-            <img
+            <PostCover
               src={post.cover}
-              alt={post.title}
-              className="mt-10 w-full rounded-lg"
+              alt={post.coverAlt}
+              title={post.title}
             />
           ) : null}
 

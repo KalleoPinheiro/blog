@@ -88,6 +88,7 @@ export const postFrontmatterSchema = z
     tags: z.array(z.string().trim().min(1)).min(1),
     excerpt: z.string().trim().min(1).max(400),
     cover: z.string().trim().min(1).optional(),
+    coverAlt: z.string().trim().min(1).optional(),
     canonical: httpUrl.optional(),
     sources: z.array(sourceSchema).optional(),
     series: z.string().trim().min(1).optional(),
@@ -100,6 +101,13 @@ export const postFrontmatterSchema = z
         code: "custom",
         path: ["updated"],
         message: "updated is before date",
+      });
+    }
+    if (value.coverAlt && !value.cover) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["coverAlt"],
+        message: "coverAlt requires cover",
       });
     }
   });
