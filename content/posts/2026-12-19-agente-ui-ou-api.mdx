@@ -15,7 +15,7 @@ sources:
   - title: "Honest question: why should agents use UIs built for humans"
     url: https://x.com/devongovett/status/2125414201531437352
     publisher: X
-    date: "2026-11-25"
+    date: "2026-11-24"
   - title: WebMCP
     url: https://developer.chrome.com/docs/ai/webmcp
     publisher: Chrome for Developers
@@ -31,9 +31,9 @@ lang: pt-BR
 
 <H2 id="sec-pergunta">A pergunta do Devon Govett</H2>
 
-Em 25 de novembro de 2026, Devon Govett, criador do Parcel e líder de engenharia do React Aria na Adobe, [perguntou no X](https://x.com/devongovett/status/2125414201531437352) por que um agente deveria usar uma interface feita para gente. Se API ou ferramenta MCP chega no backend com menos passo, e os dois caminhos dão trabalho para quem implementa, qual o motivo de ficar na camada de UI.
+Em 24 de novembro de 2026, Devon Govett, criador do Parcel e líder de engenharia do React Aria na Adobe, [perguntou no X](https://x.com/devongovett/status/2125414201531437352) por que um agente deveria usar uma interface feita para gente. Se API ou ferramenta MCP chega no backend com menos passo, e os dois caminhos dão trabalho para quem implementa, qual o motivo de ficar na camada de UI.
 
-Eu leio a pergunta como uma crítica ao WebMCP: anotar uma UI que já existe para humanos melhora o "computer use" do agente, mas, se o trabalho existe de qualquer jeito, por que não pular a UI inteira?
+No fio, nas respostas de 25 de novembro, ele esclarece que fala de WebMCP: anotar uma UI que já existe para humanos melhora o "computer use" do agente, e mesmo assim ele pergunta por que não pular a UI inteira.
 
 A pergunta é boa. Eu desenho interface. Uso IA no dia a dia em aplicações de larga escala em produção, e o lugar em que essa dúvida fica concreta é um catálogo, um carrinho, um checkout. Marketplace e e-commerce. A pessoa não comprou o JSON. Comprou o que a tela mostrou.
 
@@ -69,7 +69,7 @@ Isso muda como eu desenho componente hoje? Não necessariamente. Um select, um d
 
 O cuidado a mais é de segurança. `createAgent` só age se o `allow` deixar. No WebMCP, ferramenta sensível pede confirmação, e iframe de terceiro não registra ferramenta sozinho. Num checkout eu não publicaria uma ação `pagar` sem esse passo visível. Também não registraria uma ferramenta que altera pedido fora do que a sessão já pode fazer. O agente autenticado como a pessoa não ganha um atalho que a pessoa não teria.
 
-No [EstomaSysTech](https://github.com/KalleoPinheiro/estomasystech), o sistema de gestão clínica que eu construo e opero, a regra de auth já falha fechado: sem segredo de autenticação, a resposta é 503, e não existe modo sem login. A tela é o que a equipe e o portal do paciente conferem. Uma ferramenta na página poderia preencher um formulário que a interface já tem. O que eu não faria é gravar sem a mesma tela mostrar o resultado e sem a mesma autorização que o botão já exige. A UI, nesse caso, é o lugar em que a entrega se confere.
+Num sistema de gestão clínica que eu construo e opero, a tela é o que a equipe confere. Uma ferramenta na página poderia preencher um formulário que a interface já tem. O que eu não faria é gravar sem a mesma tela mostrar o resultado e sem a mesma autorização que o botão já exige. A UI, nesse caso, é o lugar em que a entrega se confere.
 
 Em loja a tradução é direta. O agente pode chamar `filter_results` em vez de caçar o checkbox no DOM. O preço que segue para o pagamento é o que o componente de resumo mostrou. Se a ferramenta e o componente divergirem, o bug está na ferramenta, e a pessoa vê na hora porque a execução é na página.
 
