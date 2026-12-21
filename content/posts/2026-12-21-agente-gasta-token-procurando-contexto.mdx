@@ -1,0 +1,77 @@
+---
+title: O agente não gasta token escrevendo código. Gasta procurando contexto
+slug: agente-gasta-token-procurando-contexto
+date: "2026-12-21"
+status: draft
+category: ia
+tags:
+  - Agentes
+  - Tokens
+  - Contexto
+excerpt: 'Google, Spotify e o lançamento do Gemini Helium apontam para o mesmo lugar: a conta do agente de código mora menos na escrita e mais na procura por contexto. Três respostas em camadas diferentes, e o que dá para fazer sem infraestrutura nova.'
+sources:
+  - title: Cut AI coding agent token costs with code graphs on Spanner
+    url: https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner
+    publisher: Google Cloud Blog
+    date: "2026-12-18"
+  - title: Portal by Spotify cut my Claude Code token usage by 90%
+    url: https://engineering.atspotify.com/2026/9/portal-by-spotify-cut-my-claude-code-token-usage-by-90
+    publisher: Spotify Engineering
+    date: "2026-09-03"
+  - title: Gemini Helium, fast AI for high-volume workloads
+    url: https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/
+    publisher: Google
+    date: "2026-12-18"
+lang: pt-BR
+---
+
+<Lead>Token é a unidade que você paga pelo texto que entra e sai do modelo. Numa sessão de agente de código, o contexto carregado no começo é reenviado a cada interação. Arquivo lido à toa no segundo turno continua custando no vigésimo.</Lead>
+
+<H2 id="sec-onde-vai">Onde o token vai</H2>
+
+Antes de escrever qualquer linha, o agente precisa descobrir onde as coisas estão. O caminho padrão é varrer: `grep`, `find`, leitura de arquivo inteiro, outro `grep` a partir do que apareceu. Cada resultado entra na janela de contexto e fica lá, sendo reenviado e recobrado, ainda que com desconto de cache, em todos os turnos seguintes da tarefa.
+
+No post de lançamento do SpannerCG, o Google estima que agentes nesse modo gastam de 40% a 60% dos turnos e do orçamento de tokens só procurando código. É uma estimativa do fornecedor, sem metodologia publicada, então vale como ordem de grandeza, não como medição. Mesmo que o número real do seu time seja metade disso, a conclusão se sustenta: a procura é uma fatia grande o bastante para merecer engenharia própria, em vez de ser tratada como custo fixo do modelo.
+
+Três movimentos recentes atacam esse custo em camadas diferentes. Vale separar as camadas, porque cada uma resolve um pedaço distinto do problema.
+
+<H2 id="sec-grafo">Um mapa em vez de varredura</H2>
+
+O [SpannerCG](https://cloud.google.com/blog/products/databases/cut-ai-coding-agent-token-costs-with-code-graphs-on-spanner), lançado pelo Google Cloud em 18 de dezembro, indexa os repositórios como um grafo de símbolos, caminhos de chamada e dependências entre repos, guardado numa instância do Spanner. O agente consulta esse grafo via MCP e recebe os trechos relevantes e a cadeia de quem chama quem, em vez de montar esse mapa na mão a cada tarefa, arquivo por arquivo.
+
+Nos testes A/B internos que o Google reporta, agentes com o grafo usaram até 50% menos tokens e fizeram até 65% menos chamadas de ferramenta do que agentes com busca comum em arquivos. O próprio post avisa que a economia variou com estrutura do código, linguagem, esforço de raciocínio do modelo e limites do harness, e não lista os repositórios nem os modelos testados. Leia "até 50%" como teto em condição favorável, em repo grande com muitos arquivos. Em repo pequeno, onde o agente já acha tudo em dois `grep`, um grafo compartilhado é infraestrutura procurando problema.
+
+O desenho tem uma virtude econômica real: indexa uma vez, no CI, e todos os agentes do time reusam. O custo de montar o mapa sai da sessão de cada desenvolvedor e vira custo de plataforma, uma vez só.
+
+<H2 id="sec-delegar">Delegar a leitura para um modelo barato</H2>
+
+A segunda camada dispensa grafo. O [shunt](https://github.com/spotify/portal-ai-plugins/blob/main/plugins/shunt/README.md), plugin do Spotify para o Claude Code, parte de uma observação simples: ler arquivo grande para responder uma pergunta é trabalho de entrada e saída, e modelo de fronteira é caro demais para isso. Um hook bloqueia a leitura integral de qualquer arquivo com mais de 350 linhas e redireciona a tarefa para um modelo barato, o Gemini 2.5 Flash nos exemplos publicados, que lê o arquivo e devolve só a resposta. O modelo principal nunca vê o arquivo inteiro.
+
+Na tabela de benchmarks do repositório, medida num monorepo Java de 162 mil linhas, a economia de tokens do modelo principal ficou entre 82% e 94% nos três cenários de leitura. Num deles, fonte mais teste, o consumo caiu de 75.990 para 4.148 tokens. São números do próprio autor, num único repositório, contando só os tokens do modelo principal. O gasto do modelo barato fica fora da tabela, então a economia total é menor que a manchete, ainda que a troca de preço entre os modelos jogue a favor.
+
+O detalhe que mais me interessa é outro. A primeira versão dessa regra vivia escrita no `CLAUDE.md`, como instrução em prosa, e o modelo podia simplesmente ignorar. A versão que funciona é um hook, que bloqueia a leitura antes dela acontecer. É a mesma lição do post anterior desta série: prosa não vincula, mecanismo vincula. Regra de economia escrita em arquivo de instrução é sugestão. Hook é imposição.
+
+<H2 id="sec-helio">Gerar menos também conta</H2>
+
+A terceira camada ataca o outro lado da conta. No lançamento do [Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/), em 18 de dezembro, o Google afirma que o modelo, no nível padrão de raciocínio, iguala a melhor nota de inteligência do antecessor usando mais de 40% menos tokens de saída, pelo mesmo preço de tabela: US$ 1,50 por milhão de tokens de entrada e US$ 7,50 por milhão de saída. Como o token de saída custa cinco vezes o de entrada nessa tabela, gerar menos pesa na fatura mesmo com o preço unitário parado.
+
+Só que isso resolve a escrita, não a procura. Um modelo que responde com menos tokens continua pagando, turno após turno, por todo o contexto que o agente carregou explorando o repositório. As duas economias se somam, mas não se substituem. Quem só troca de modelo e mantém a varredura continua financiando a parte maior do desperdício.
+
+<H2 id="sec-sem-infra">O que dá para fazer sem infraestrutura nova</H2>
+
+Nenhuma das três camadas exige começar pelo Spanner. O princípio por trás delas cabe em escala menor:
+
+- **Dê um mapa ao agente.** Um índice enxuto do repositório, com onde mora cada módulo, quais são os pontos de entrada e quais convenções valem, evita a varredura inicial. Mapa bom é índice, não despejo: documento gigante de contexto também é reenviado a cada turno e vira o problema que ele deveria resolver.
+- **Prefira busca estruturada a leitura integral.** Símbolo, referência e trecho específico custam uma fração do arquivo inteiro. Leitura completa faz sentido quando o agente vai editar aquele arquivo, não quando ele só quer entender o formato.
+- **Imponha um limiar com hook.** Acima de certo tamanho, a leitura bruta é bloqueada e a tarefa de resumir vai para um modelo barato. O limiar exato importa menos que o mecanismo: sem hook, a regra volta a ser prosa.
+- **Meça token por tarefa.** Sem medir antes, qualquer economia vira alegação de fornecedor aplicada ao seu repo. A comparação honesta é a mesma tarefa, com e sem o mapa, contando entrada, saída e o modelo barato junto.
+
+É, no fundo, o que eu já faço à mão. Mantenho um vault de notas no Obsidian e um `AGENTS.md` por repositório justamente para o agente começar a tarefa sabendo onde as coisas estão, em vez de redescobrir o projeto a cada sessão. Funciona, e o custo é meu tempo de curadoria. As ferramentas acima são tentativas de automatizar esse mapa e de cobrar menos por ele.
+
+<H2 id="sec-limite">Economia deslocada não é economia</H2>
+
+Cada camada desloca custo para algum lugar, e é lá que a conta precisa ser conferida. No shunt, o modelo barato também consome tokens, e o resumo que ele devolve pode omitir justamente o detalhe que importava; o próprio autor avisa que edição e raciocínio não se delegam, porque resumo não carrega número de linha confiável nem enxerga o bug sutil. No SpannerCG, a instância do Spanner é cobrada com o agente trabalhando ou parado, e o grafo reflete o último commit indexado: código não commitado é invisível para ele, e grafo desatualizado entrega contexto errado com a mesma confiança do certo. No Helium, os 40% são medição do Google, no harness do Google, contra o modelo anterior do Google.
+
+Nada disso invalida as três ideias. Só define onde medir: custo total por tarefa concluída, incluindo modelo barato, infraestrutura e retrabalho quando o contexto resumido ou indexado estava errado.
+
+Preço por token é a parte visível da fatura, e é onde a discussão costuma parar. O custo mora na procura que você obriga o agente a fazer antes de ele poder trabalhar. Quem reduz a procura reduz a conta em qualquer modelo, inclusive no próximo, que ainda nem foi lançado.
