@@ -52,7 +52,7 @@
     "@vitest/ui": "^4.1.12",
     "babel-plugin-react-compiler": "1.0.0",
     "jsdom": "^31.0.1",
-    "markdownlint-cli2": "^0.22.1",
+    "markdownlint-cli2": "^0.25.0",
     "tailwindcss": "^4",
     "tsx": "4.23.15",
     "typescript": "^5",
