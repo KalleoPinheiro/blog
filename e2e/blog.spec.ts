@@ -29,10 +29,10 @@ test.describe("Dado o blog estático", () => {
     });
 
     await page.locator(".sv-featured-card__title a").click();
-    await page.waitForURL("**/posts/agente-ui-ou-api");
+    await page.waitForURL("**/posts/agente-escreve-teste-pipeline-paga-conta");
 
     await expect(page.locator(".sv-prose")).toBeVisible();
-    await expect(page.locator("#sec-pergunta")).toBeVisible();
+    await expect(page.locator("#sec-mudou")).toBeVisible();
     expect(
       await page.evaluate(
         () => (window as unknown as { __noReload?: boolean }).__noReload,
