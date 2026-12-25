@@ -311,6 +311,7 @@ describe("Dado o loader de posts", () => {
 
     const published = selectVisiblePosts(posts, { NODE_ENV: "production" });
     expect(published.map((item) => item.slug)).toEqual([
+      "agente-escreve-teste-pipeline-paga-conta",
       "agente-ui-ou-api",
       "provado-testado-ou-assumido",
       "nextjs-rotas-em-go",
