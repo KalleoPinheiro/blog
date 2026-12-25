@@ -1,0 +1,106 @@
+---
+title: O agente escreve o teste. O pipeline paga a conta.
+slug: agente-escreve-teste-pipeline-paga-conta
+date: "2026-12-25"
+status: published
+category: dev
+tags:
+  - E2E
+  - CI
+  - Agentes
+excerpt: 'Pedir teste E2E para o agente ficou barato. Rodar a suíte em todo PR continua custando tempo, minuto de CI e manutenção. O gate precisa de curadoria: camadas por momento, orçamento fixo e teste descartável fora do commit.'
+cover: /covers/agente-escreve-teste-pipeline-paga-conta.webp
+coverAlt: "Ilustração escura: um pequeno robô produzindo blocos luminosos de teste numa esteira industrial, com um portão luminoso estreito e um medidor abstrato ao fundo."
+sources:
+  - title: Tirando o máximo proveito de testes E2E na era da IA
+    url: https://www.techleads.club/c/blog/tirando-o-maximo-proveito-de-testes-e2e-na-era-da-ia
+    publisher: Tech Leads Club
+    date: "2026-12-21"
+  - title: GitHub Actions billing
+    url: https://docs.github.com/en/billing/concepts/product-billing/github-actions
+    publisher: GitHub Docs
+    date: "2026-12-21"
+  - title: Secure use reference
+    url: https://docs.github.com/en/actions/reference/security/secure-use
+    publisher: GitHub Docs
+    date: "2026-12-21"
+  - title: Continuous Integration
+    url: https://playwright.dev/docs/ci
+    publisher: Playwright
+    date: "2026-12-21"
+lang: pt-BR
+---
+
+<Lead>Teste E2E é o teste que abre o navegador e percorre o sistema como uma pessoa faria, do login até concluir a ação. CI é a esteira automática que roda esses testes a cada mudança de código, antes de ela entrar no projeto. Escrever esse teste ficou barato com agente. Rodar a suíte inteira em todo pull request continua custando o mesmo de antes, em tempo de espera, minuto de máquina e manutenção.</Lead>
+
+Um artigo do [Tech Leads Club](https://www.techleads.club/c/blog/tirando-o-maximo-proveito-de-testes-e2e-na-era-da-ia) levantou o tema com um exemplo ilustrativo: a suíte que tinha 30 testes passa a ter 300, o pipeline que levava 10 minutos leva 40, e o time começa a clicar em reexecutar até passar. Os números são do autor, para ilustrar o crescimento. O mecanismo por trás deles eu reconheço do meu próprio pipeline.
+
+<H2 id="sec-mudou">O que o agente mudou</H2>
+
+Antes, escrever teste de navegador dava trabalho. Esse trabalho fazia a curadoria sem ninguém perceber: o time escrevia poucos testes, só para os fluxos que importavam, porque cada um custava horas.
+
+Com agente, esse freio sumiu. Você pede a feature, ele implementa, abre o navegador, escreve testes Playwright para conferir o que fez e entrega tudo verde. Para validar o próprio trabalho, isso é ótimo. O problema começa quando todo teste que ele escreveu para se validar vira parte permanente do gate, que é o conjunto de verificações que bloqueia a entrada do código.
+
+Cada teste permanente cobra três vezes. Cobra minuto de CI a cada execução. Cobra espera de quem abriu o PR. E cobra manutenção quando a tela muda, porque alguém precisa decidir se o teste quebrou por bug ou por seletor velho. O custo de escrever caiu para perto de zero. Os outros três continuam iguais.
+
+<H2 id="sec-dois-tipos">Dois testes com o mesmo nome</H2>
+
+Boa parte da confusão vem de chamar duas coisas diferentes de teste E2E.
+
+O primeiro é teste de navegador com backend simulado. A tela roda de verdade, mas as respostas da API são falsas e controladas, via interceptação de requisição ou gravação prévia. É rápido, repetível e quebra quando a interface quebra. Dá para ter muitos.
+
+O segundo é o E2E completo, contra um ambiente rodando de verdade, com banco, autenticação e serviços no caminho. Ele pega problema de integração que nenhum teste isolado pega. Também é lento e quebra por motivos que não têm relação com a mudança em revisão: serviço fora do ar, dado de teste sujo, tempo de rede.
+
+Muito teste que hoje roda como o segundo tipo poderia ser o primeiro. Outra parte nem precisava de navegador: teste de componente, de API ou de contrato cobre a mesma regra em segundos. O navegador completo deveria ficar para a jornada em que a integração é justamente o que está em risco.
+
+<H2 id="sec-camadas">Cada teste no seu momento</H2>
+
+A saída que funciona para mim é separar a suíte por momento, com um teto de tempo para cada camada.
+
+No pull request, só o smoke das jornadas críticas, simulado quando der, com teto de uns dez minutos. É a camada que bloqueia a entrada do código, então ela precisa ser rápida o bastante para ninguém contornar.
+
+No merge para a branch principal, a regressão completa contra um ambiente de teste. Ela bloqueia a publicação, não cada PR.
+
+À noite, o resto: outros navegadores, tela de celular, variações de feature flag. Essa camada não bloqueia ninguém, mas precisa de dono e prazo para corrigir o que ela encontrar. Sem dono, nightly vira um relatório que ninguém lê.
+
+Em produção, as cinco a dez jornadas principais rodando como monitoramento sintético, que é um robô executando o fluxo real de tempos em tempos e alertando quando ele quebra.
+
+A pergunta que decide a camada de cada fluxo é simples: quanto custa um bug escapar aqui, e quão rápido eu reverto em produção? Quanto mais rápido o rollback, menos gate eu preciso antes do merge.
+
+<H2 id="sec-loop-gate">O loop do agente e o gate são coisas diferentes</H2>
+
+No loop de trabalho do agente vale tudo. Ele roda o teste que quiser, quantas vezes quiser, no ambiente dele, de preferência só sobre o que mudou. É assim que ele confere o próprio trabalho sem me chamar para cada passo.
+
+O gate é outra coisa. Nele entra pouco, com critério:
+
+A maioria dos testes que o agente gera é andaime. Serviu para ele validar a entrega e pode ser descartada. Só vira permanente o teste que cobre uma jornada crítica ou que reproduz um bug que já escapou para produção. Esse segundo entra sem pedir licença, porque ele guarda uma lição paga.
+
+O orçamento do PR é fixo, em tempo e em minutos de máquina. Entrou um teste novo no smoke, outro sai ou o novo precisa caber no teto. Sem teto, a suíte só cresce, porque adicionar é sempre mais fácil do que remover.
+
+A regra precisa estar escrita onde o agente lê, no `AGENTS.md` do repositório: na dúvida, o teste é descartável. E uma pasta de rascunho fora do controle de versão, algo como `e2e/.scratch/` no `.gitignore`, garante que o andaime não chegue no commit mesmo quando o agente esquece a regra.
+
+Também ajuda manter no repositório a lista das jornadas críticas, cada uma apontando para o teste que a cobre. Mexeu no checkout, atualiza o teste do checkout. Sem criar um segundo teste para a mesma jornada.
+
+E flake, o teste que passa e falha sem mudança de código, tem tratamento próprio. Retry automático no CI esconde o problema e ainda cobra minuto dobrado. O que eu acompanho é quais testes só passam na segunda tentativa. Quem entra nessa lista sai do gate até ser corrigido. Quarentena com prazo, não com esquecimento.
+
+Uma regra que eu não negocio: teste que já existe não se relaxa para o pipeline passar. Se a asserção está errada, corrige-se a asserção com justificativa revisada. Afrouxar a verificação para ficar verde é trocar o alarme por silêncio.
+
+<H2 id="sec-saidas">As saídas que parecem grátis</H2>
+
+Quando a conta aperta, aparecem atalhos. Alguns só mudam o lugar do custo.
+
+Dividir a suíte em jobs paralelos, o sharding, corta o tempo de espera de quem abriu o PR. Não corta a conta. Cada job paga o próprio setup: baixar dependência, instalar navegador, subir ambiente. Quatro jobs paralelos podem custar mais minutos somados do que um job só. Sharding resolve relógio. Quem tem problema de fatura precisa olhar os dois números.
+
+Guardar o navegador do Playwright em cache parece economia óbvia e a documentação oficial desaconselha: restaurar o cache leva tempo comparável a baixar os binários de novo, e as dependências do sistema operacional no Linux não são cacheáveis. Antes de montar cache, meça. Às vezes instalar só o navegador que o gate usa já resolve.
+
+Rodar o CI numa máquina própria elimina a cobrança por minuto e cria outro problema. A documentação de uso seguro do GitHub diz que runner self-hosted quase nunca deve ser usado em repositório público, porque qualquer pessoa pode abrir um pull request de um fork e comprometer o ambiente. Trocar exposição de código por exposição de máquina não é economia, é troca de risco.
+
+E existe o tradeoff do próprio modelo de cobrança. No GitHub Actions, runner padrão em repositório público é gratuito, enquanto repositório privado consome uma franquia mensal do plano, hoje expressa em valor: US$ 12 no plano gratuito, o que equivale a cerca de 2.000 minutos mensais num runner Linux padrão, pela tarifa de US$ 0,006 por minuto publicada na documentação de billing. Passou da franquia, cada minuto é cobrado, e reexecutar um workflow que falhou cobra de novo pelo tempo rodado. Nesse modelo, a visibilidade do repositório vira uma variável da conta do CI. É uma decisão que deveria ser tomada por motivo de produto e segurança, não porque a suíte cresceu sem curadoria.
+
+Antes de cortar qualquer teste, meça: tempo por camada, minutos por semana, taxa de flake, quantos testes só passam no retry. Sem esse número, gate enxuto vira opinião e o primeiro bug que escapar traz a suíte inteira de volta.
+
+<H2 id="sec-fecho">Quem cura o gate</H2>
+
+O agente pode verificar o próprio trabalho o quanto quiser. Isso melhorou a entrega e eu não volto atrás.
+
+O que não dá é deixar a suíte permanente crescer por inércia, um teste de andaime por vez, até o pipeline virar o gargalo que todo mundo contorna. Gate bom é pequeno, rápido e escolhido. Alguém precisa escolher, e esse alguém continua sendo o dono do sistema.
