@@ -311,6 +311,7 @@ describe("Dado o loader de posts", () => {
 
     const published = selectVisiblePosts(posts, { NODE_ENV: "production" });
     expect(published.map((item) => item.slug)).toEqual([
+      "agente-escreve-teste-pipeline-paga-conta",
       "agente-ui-ou-api",
       "provado-testado-ou-assumido",
       "nextjs-rotas-em-go",
@@ -318,7 +319,7 @@ describe("Dado o loader de posts", () => {
       "claude-ship-quem-aprova",
       "rsc-mental-model",
     ]);
-    expect(published[0]?.date).toBe("2026-12-21");
+    expect(published[0]?.date).toBe("2026-12-25");
     expect(published.some((item) => item.slug === "rascunho-oculto")).toBe(
       false,
     );
