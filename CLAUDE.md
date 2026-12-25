@@ -11,7 +11,9 @@ Read `AGENTS.md` for the layout. Next.js 16 has breaking changes — check
 
 Static MDX blog. Content flows from `content/posts/YYYY-MM-DD-slug.mdx`
 through the Zod schema in `src/lib/content/schema.ts` into the App Router.
-Publishing is merging the PR. Drafts are hidden in production.
+Publishing is merging the PR. Drafts are hidden in production. Writing and
+publishing a post (draft, review, cover, owner approval, PR, post-merge check)
+follows `.claude/skills/publish/SKILL.md`.
 
 There is no database and no required environment variable. The public URL is
 `https://blog.kalleopinheiro.com.br` in `src/lib/site.ts`.
@@ -74,7 +76,7 @@ preview URL (the `cloudflare-workers-and-pages` bot comment), it also runs
 `pnpm check:links` and `pnpm check:headers <url>` against that URL; the latter
 requires every header of the `/*` block of `public/_headers`, exact name and
 full value, read from that file. No Pages deploy,
-preview included, renders a draft, so the skill never claims one is visible.
+preview included, renders a draft (see the publish skill).
 The report labels each claim as proven, tested or assumed.
 
 ## Agent-opened PRs
